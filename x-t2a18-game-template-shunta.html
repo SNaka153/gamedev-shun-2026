@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101b17">
+<meta name="description" content="Guide a blue slime through a glowing greenhouse. X T2A18 Game Template by Shunta.">
+<title>Moonmoss · X T2A18 Game Template by Shunta</title>
+<style>
+:root{color-scheme:dark;--bg:#101b17;--panel:#172620;--line:#3a5042;--ink:#f3f4e6;--muted:#b9cbbb;--lime:#ddfb79;--blue:#8ee5f7;--pink:#ff9aab;--mono:Consolas,'Courier New',monospace}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 35% -15%,#2b432b,transparent 60%),var(--bg);color:var(--ink);font:1rem/1.5 'Segoe UI',Arial,sans-serif}button{font:inherit;cursor:pointer;color:inherit}button:disabled{cursor:default}button:focus-visible,summary:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid var(--blue);outline-offset:3px}a{color:var(--blue)}.wrap{max-width:1330px;margin:auto;padding-inline:clamp(12px,4vw,48px)}
+.mast{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:10px;font:800 .89rem/1 var(--mono);letter-spacing:.15em}.brand i{width:16px;height:16px;border-radius:50%;box-shadow:-5px 3px 0 var(--lime);transform:rotate(-25deg);margin-left:5px}.assignment{font:.8rem/1.35 var(--mono);color:var(--muted);text-align:right}
+.intro{display:flex;justify-content:space-between;align-items:end;gap:19px;padding-block:25px 21px}.intro h1{font-size:clamp(3.2rem,7vw,6rem);letter-spacing:-.082em;line-height:.88;margin:0;font-weight:850;color:#f4f2dc}.intro p{margin:12px 0 0;color:var(--muted)}.intro p strong{color:var(--lime);font-weight:650}.top-controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:end}
+.button{padding:8px 13px;min-height:42px;background:#21332b;border:1px solid #4d6955;border-radius:8px;font-weight:650;font-size:.875rem;white-space:nowrap;touch-action:manipulation}.button:not(:disabled):hover{background:#304b3b}.button[aria-pressed=true]{border-color:#b2cd64;color:var(--lime);background:#2c3d26}.button:disabled{opacity:.5}.primary{background:var(--lime);color:#1c2b18;border-color:var(--lime);font-size:1rem;padding:9px 20px;min-height:45px}.primary:not(:disabled):hover{background:#efffa9}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 242px;gap:15px;align-items:start}.game,.side{min-width:0;border:1px solid var(--line);border-radius:13px;background:var(--panel)}.game{overflow:hidden}
+.hud{display:grid;grid-template-columns:1.4fr 1fr 1fr .75fr;gap:1px;background:#3a5042;border-bottom:1px solid var(--line)}.hud>div{padding:10px 13px;background:#1c2b24;min-width:0}.hud small{display:block;color:var(--muted);font:.74rem/1.35 var(--mono);letter-spacing:.06em;margin-bottom:3px}.hud strong{font:700 .96rem/1.4 var(--mono);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.spores{color:var(--lime)}.hearts{color:var(--pink);letter-spacing:.09em}
+.scene{position:relative;background:#111e19;isolation:isolate}.scene canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;outline-offset:-4px}.overlay{position:absolute;inset:0;display:grid;place-items:center;padding:8px;background:#07181180;z-index:2}.overlay[hidden]{display:none}.overlay-card{background:#142920f7;border:1px solid #789076;border-radius:12px;padding:clamp(10px,2.1vw,25px);width:min(390px,98%);text-align:center;box-shadow:0 10px 32px #071410a0}.overlay-tag{color:var(--lime);font:700 .76rem var(--mono);margin:0 0 6px}.overlay h2{font-size:clamp(1.4rem,3.2vw,2.45rem);letter-spacing:-.055em;line-height:1.06;margin:0}.overlay p:not(.overlay-tag){margin:8px 0 13px;color:#d1e0d5;font-size:.92rem;line-height:1.38}.overlay .primary{white-space:normal}
+.game-foot{padding:8px 11px;min-height:51px;display:flex;gap:9px;align-items:center;justify-content:space-between}.status{font-size:.875rem;color:#dae7be;line-height:1.35;margin:0;overflow-wrap:anywhere}.game-actions{display:flex;gap:6px;flex-shrink:0}.game-actions .button{min-height:36px;padding:5px 9px}.touch{display:none;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px 12px;border-top:1px solid var(--line);user-select:none}.dpad{display:grid;gap:4px;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px)}.dpad button{padding:0;font-size:1.22rem;touch-action:none}.dpad [data-dir=up]{grid-area:1/2}.dpad [data-dir=left]{grid-area:2/1}.dpad [data-dir=down]{grid-area:2/2}.dpad [data-dir=right]{grid-area:2/3}.dpad button:active,.dash:active{background:#3d533b}.dash{min-width:88px;min-height:50px;touch-action:none}.dash-meter{height:6px;margin-top:5px;background:#324739;border-radius:6px;overflow:hidden}.dash-meter i{display:block;width:100%;height:6px;background:var(--blue)}.touch-label{font:.75rem var(--mono);color:var(--muted);text-align:center;margin-top:5px}
+.side{padding:14px;display:grid;gap:14px}.side h2{font-size:1rem;margin:0}.map{display:grid;gap:6px;margin-top:8px}.stage-button{display:flex;align-items:center;text-align:left;gap:9px;background:#1c3127;border:1px solid #3a5546;border-radius:8px;padding:8px;min-height:54px}.stage-button:not(:disabled):hover{background:#2b493a}.stage-button[aria-current=true]{border-color:#cbe378;background:#293925}.stage-button:disabled{opacity:.65}.stage-button i{width:20px;height:20px;border:1px solid #8dad92;border-radius:5px;display:grid;place-items:center;flex:none;font:12px var(--mono);font-style:normal;color:var(--lime)}.stage-button b,.stage-button small{display:block}.stage-button b{font-size:.875rem;line-height:1.25}.stage-button small{font-size:.75rem;color:var(--muted);line-height:1.38}
+.side section+section{border-top:1px solid var(--line);padding-top:12px}.guide{display:grid;gap:6px;margin:8px 0 0}.guide div{display:flex;align-items:center;gap:8px;font-size:.875rem;color:var(--muted)}.cue{width:15px;height:15px;flex:none;border-radius:50%;background:var(--cue);border:1px solid #eefbe75c}.cue.spore{transform:rotate(45deg) scale(.82);border-radius:3px}.cue.gate{border-radius:2px;border:2px solid var(--lime);background:transparent}.keys{font-size:.83rem;color:var(--muted);margin:7px 0 0}kbd{font:.75rem var(--mono);background:#25382e;color:var(--ink);border:1px solid #4a6051;border-radius:4px;padding:1px 4px;white-space:nowrap}.details{margin-top:14px;border-block:1px solid var(--line);padding:10px 0;color:var(--muted);font-size:.875rem}.details summary{color:var(--ink);font-weight:650;cursor:pointer}.details p{max-width:75ch;margin:.65rem 0}.details code{color:var(--blue)}.details pre{background:#1b2b22;border:1px solid var(--line);border-radius:7px;padding:10px;max-width:620px;overflow:auto}.footer{font:.8rem var(--mono);padding-block:13px 20px;color:var(--muted)}
+@media(max-width:920px){.layout{grid-template-columns:1fr}.side{grid-template-columns:1.3fr 1fr 1fr;gap:12px}.side section+section{border:0;padding-top:0}}@media(max-width:720px),(pointer:coarse){.touch{display:flex}}@media(max-width:590px){.intro{align-items:start;flex-direction:column;padding-block:15px 12px;gap:9px}.intro p{margin-top:7px;font-size:.875rem}.top-controls{justify-content:start}.top-controls .button{min-height:35px;padding:5px 9px}.mast{min-height:49px}.assignment{font-size:.72rem}.hud{grid-template-columns:1.5fr .85fr .82fr .72fr}.hud>div{padding:7px 6px}.hud small{font-size:.64rem}.hud strong{font-size:.77rem}.game-foot{padding:6px 7px;min-height:49px}.game-actions .button{font-size:.75rem;padding:4px 6px;min-height:34px}.status{font-size:.8rem}.touch{padding:7px 11px 8px}.side{grid-template-columns:1fr 1fr;padding:10px}.side .stages{grid-column:1/-1}.map{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.stage-button{padding:5px;gap:4px;min-height:48px}.stage-button i{width:15px;height:15px}.stage-button b{font-size:.75rem}.stage-button small{font-size:.69rem}.guide div,.keys{font-size:.82rem}.overlay-card{padding:8px}.overlay p:not(.overlay-tag){font-size:.8rem;margin:5px 0 7px}.overlay .primary{font-size:.86rem;min-height:37px;padding:5px 15px}.overlay-tag{font-size:.68rem;margin-bottom:4px}}
+</style>
+</head>
+<body>
+<header class="wrap"><div class="mast"><div class="brand"><i aria-hidden="true"></i>GREENHOUSE GAMES</div><span class="assignment">X T2A18 / GAME TEMPLATE</span></div></header>
+<main class="wrap">
+  <div class="intro"><div><h1>Moonmoss</h1><p>Guide a blue slime through a moonlit greenhouse. <strong>Collect three spores to open each gate.</strong></p></div><div class="top-controls" aria-label="Display and sound"><button class="button" id="motion" aria-pressed="true">Background on</button><button class="button" id="sound" aria-pressed="false">Sound off</button></div></div>
+  <div class="layout">
+    <section class="game" aria-label="Moonmoss game">
+      <div class="hud"><div><small>HABITAT</small><strong id="habitat">Moss Gate</strong></div><div><small>SPORES</small><strong class="spores" id="sporeCount">0 / 3</strong></div><div><small>LIVES</small><strong class="hearts" id="lives" aria-label="3 lives">♥ ♥ ♥</strong></div><div><small>TIME</small><strong id="time">0:00</strong></div></div>
+      <div class="scene"><canvas id="field" width="960" height="540" tabindex="0" aria-label="Game field. Use arrow keys or WASD to move, and Space to dash.">This game requires a browser with Canvas support.</canvas><div class="overlay" id="overlay" aria-labelledby="overlayTitle"><div class="overlay-card"><p id="overlayTag" class="overlay-tag">HABITAT 1 OF 3</p><h2 id="overlayTitle">Moss Gate</h2><p id="overlayMessage">Gather three glowing spores and reach the gate. Red slimes send you back to the start.</p><button id="overlayAction" class="button primary">Start game</button></div></div></div>
+      <div class="game-foot"><p class="status" id="status" role="status">Collect three spores to open the gate.</p><div class="game-actions"><button class="button" id="pause" disabled>Pause</button><button class="button" id="restart">Restart</button></div></div>
+      <div class="touch" aria-label="Touch controls"><div class="dpad" role="group" aria-label="Movement"><button class="button" data-dir="up" aria-label="Move up">↑</button><button class="button" data-dir="left" aria-label="Move left">←</button><button class="button" data-dir="down" aria-label="Move down">↓</button><button class="button" data-dir="right" aria-label="Move right">→</button></div><div><button class="button dash" id="dashTouch">Dash</button><div class="dash-meter" aria-hidden="true"><i id="dashBar"></i></div><div class="touch-label" id="dashLabel">Ready</div></div></div>
+    </section>
+    <aside class="side" aria-label="Field guide">
+      <section class="stages"><h2>Habitat route</h2><div class="map" id="map"><button class="stage-button" data-stage="0"><i aria-hidden="true">1</i><span><b>Moss Gate</b><small>Ready</small></span></button><button class="stage-button" data-stage="1" disabled><i aria-hidden="true">2</i><span><b>Glass Run</b><small>Locked</small></span></button><button class="stage-button" data-stage="2" disabled><i aria-hidden="true">3</i><span><b>Signal Core</b><small>Locked</small></span></button></div></section>
+      <section><h2>What to look for</h2><div class="guide"><div><i class="cue spore" style="--cue:#f6df85" aria-hidden="true"></i>Collect gold spores</div><div><i class="cue" style="--cue:#ed738f" aria-hidden="true"></i>Avoid red slimes</div><div><i class="cue gate" aria-hidden="true"></i>Reach the open gate</div></div></section>
+      <section><h2>Controls</h2><p class="keys"><kbd>WASD</kbd> or arrows to move.<br><kbd>Space</kbd> to dash. <kbd>P</kbd> to pause.</p><button class="button" id="hitboxes" aria-pressed="false" style="margin-top:9px">Show hitboxes</button></section>
+    </aside>
+  </div>
+  <details class="details"><summary>How the game template works</summary><p>The original T2A18 template moves a player, scrolls the background, and checks whether rectangles intersect. Moonmoss uses the same rectangle check for walls, red slimes, spores, and gates. Turn on <strong>Show hitboxes</strong> to see the rectangles while you play.</p><pre><code>a.x &lt; b.x + b.w &amp;&amp; a.x + a.w &gt; b.x &amp;&amp;
+a.y &lt; b.y + b.h &amp;&amp; a.y + a.h &gt; b.y</code></pre><p>Each rectangle has a position and a size. Contact with a red slime costs one life and sends you back to the start. Each spore can count once. The gate opens once you collect all three.</p><p><a href="t2a18-game-template-shunta.html">Open the original T2A18 assignment</a></p></details>
+  <footer class="footer">Moonmoss · Game Template X Assignment by Shunta</footer>
+</main>
+<script>
+'use strict';
+const WIDTH = 960;
+const HEIGHT = 540;
+
+function overlaps(a, b) {
+  return a.x < b.x + b.w && a.x + a.w > b.x
+    && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+function notifyRun(run, text) {
+  run.notice = text;
+  run.noticeId += 1;
+  return text;
+}
+
+function createRun(level, carry = {}) {
+  const lives = Number.isFinite(carry.lives)
+    ? Math.max(0, Math.min(3, Math.floor(carry.lives))) : 3;
+  const run = {
+    level,
+    player: { x: level.spawn.x, y: level.spawn.y, w: 30, h: 24, facing: 1 },
+    enemies: (level.enemies || []).map(enemy => ({ ...enemy })),
+    collected: new Set(),
+    lives,
+    hits: Number.isFinite(carry.hits) ? Math.max(0, Math.floor(carry.hits)) : 0,
+    moves: 0,
+    elapsed: 0,
+    mode: lives > 0 ? 'playing' : 'lost',
+    invulnerable: 0,
+    dashTime: 0,
+    dashCooldown: 0,
+    dashX: 1,
+    dashY: 0,
+    notice: '',
+    noticeId: 0,
+    gateBlocked: false
+  };
+  positionEnemies(run);
+  return run;
+}
+
+function positionEnemies(run) {
+  // period is one complete out-and-back trip; phase is measured in radians.
+  (run.level.enemies || []).forEach((source, index) => {
+    const period = Number.isFinite(source.period) && source.period > 0 ? source.period : 4;
+    const angle = run.elapsed * Math.PI * 2 / period + (source.phase || 0);
+    const progress = (1 - Math.cos(angle)) / 2;
+    run.enemies[index].x = source.x + (source.dx || 0) * progress;
+    run.enemies[index].y = source.y + (source.dy || 0) * progress;
+  });
+}
+
+function updateRun(run, input = {}, dt = 0) {
+  if (run.mode !== 'playing') return run;
+  dt = Number.isFinite(dt) ? Math.max(0, Math.min(1 / 30, dt)) : 0;
+  run.elapsed += dt;
+  run.invulnerable = Math.max(0, run.invulnerable - dt);
+  run.dashCooldown = Math.max(0, run.dashCooldown - dt);
+
+  let dx = Number.isFinite(input.x) ? Math.max(-1, Math.min(1, input.x)) : 0;
+  let dy = Number.isFinite(input.y) ? Math.max(-1, Math.min(1, input.y)) : 0;
+  const length = Math.hypot(dx, dy);
+  if (length > 1) {
+    dx /= length;
+    dy /= length;
+  }
+  if (dx !== 0) run.player.facing = dx > 0 ? 1 : -1;
+
+  if (input.dash && run.dashCooldown === 0) {
+    const directionLength = Math.hypot(dx, dy);
+    run.dashX = directionLength > 0 ? dx / directionLength : run.player.facing;
+    run.dashY = directionLength > 0 ? dy / directionLength : 0;
+    run.dashTime = 0.16;
+    run.dashCooldown = 0.9;
+  }
+
+  // Splitting the final dash frame keeps travel independent of frame rate.
+  const dashSeconds = Math.min(dt, run.dashTime);
+  const walkSeconds = dt - dashSeconds;
+  const travelX = 218 * (run.dashX * 2.25 * dashSeconds + dx * walkSeconds);
+  const travelY = 218 * (run.dashY * 2.25 * dashSeconds + dy * walkSeconds);
+  run.dashTime = Math.max(0, run.dashTime - dt);
+  const player = run.player;
+  const oldX = player.x;
+  const oldY = player.y;
+
+  // Resolve each axis separately so the player can slide along walls.
+  player.x += travelX;
+  for (const wall of run.level.walls || []) {
+    if (overlaps(player, wall)) {
+      if (travelX > 0) player.x = wall.x - player.w;
+      else if (travelX < 0) player.x = wall.x + wall.w;
+    }
+  }
+  player.x = Math.max(0, Math.min(WIDTH - player.w, player.x));
+
+  player.y += travelY;
+  for (const wall of run.level.walls || []) {
+    if (overlaps(player, wall)) {
+      if (travelY > 0) player.y = wall.y - player.h;
+      else if (travelY < 0) player.y = wall.y + wall.h;
+    }
+  }
+  player.y = Math.max(0, Math.min(HEIGHT - player.h, player.y));
+  run.moves += Math.hypot(player.x - oldX, player.y - oldY);
+
+  positionEnemies(run);
+  if (run.invulnerable === 0 && run.enemies.some(enemy => overlaps(player, enemy))) {
+    run.lives -= 1;
+    run.hits += 1;
+    player.x = run.level.spawn.x;
+    player.y = run.level.spawn.y;
+    run.invulnerable = 1.1;
+    run.dashTime = 0;
+    run.gateBlocked = false;
+    if (run.lives === 0) {
+      run.mode = 'lost';
+      notifyRun(run, 'Out of hearts. Try again!');
+    } else {
+      notifyRun(run, 'Caught! Back to the start. Your collected spores are safe.');
+    }
+    return run;
+  }
+
+  let found = 0;
+  (run.level.spores || []).forEach((spore, index) => {
+    if (!run.collected.has(index) && overlaps(player, spore)) {
+      run.collected.add(index);
+      found += 1;
+    }
+  });
+  if (found > 0) {
+    const total = (run.level.spores || []).length;
+    notifyRun(run, run.collected.size === total
+      ? 'All spores collected! Find the exit gate.'
+      : 'Spore collected! ' + run.collected.size + ' / ' + total + '.');
+  }
+
+  const atGate = run.level.gate && overlaps(player, run.level.gate);
+  if (atGate) {
+    if (run.collected.size === (run.level.spores || []).length) {
+      run.mode = 'won';
+      notifyRun(run, 'Gate unlocked. Level complete!');
+    } else if (!run.gateBlocked) {
+      const remaining = run.level.spores.length - run.collected.size;
+      notifyRun(run, 'Collect ' + remaining + ' more spore' + (remaining === 1 ? '' : 's') + ' to unlock the gate.');
+      run.gateBlocked = true;
+    }
+  } else {
+    run.gateBlocked = false;
+  }
+  return run;
+}
+/* MOONMOSS: original Canvas art, logical stage size 960 x 540. */
+function drawStage(ctx, run, visualTime, drift, showHitboxes) {
+  if (!ctx || !run || !run.level || !run.player) return;
+  const level = run.level, time = Number(visualTime) || 0, scroll = Number(drift) || 0;
+  const themes = {
+    moss: { back: '#10241f', floor: '#18372d', tile: '#1d3d31', grid: '#365d45', wall: '#365b45', face: '#233f32', edge: '#70916b', leaf: '#a5c875', light: '#e9d49a', mist: '#629b79', glass: '#6c9b82' },
+    glass: { back: '#10232d', floor: '#183440', tile: '#1b3c47', grid: '#426574', wall: '#315766', face: '#213d4c', edge: '#80a6ad', leaf: '#a5d8c6', light: '#d4e9db', mist: '#6aa6b0', glass: '#7daab9' },
+    core: { back: '#261e26', floor: '#332831', tile: '#3b2e36', grid: '#65505b', wall: '#61434f', face: '#3b2c38', edge: '#ac7c82', leaf: '#e0b68c', light: '#f2c791', mist: '#a57d7e', glass: '#ad8494' }
+  };
+  const p = themes[level.theme] || themes.moss;
+  const spores = level.spores || [], collected = run.collected || new Set();
+  const ready = spores.every((_, i) => collected.has(i));
+  const noise = n => { const a = Math.sin(n * 127.1 + 19.7) * 43758.5453; return a - Math.floor(a); };
+  function rounded(x, y, w, h, r) {
+    const q = Math.max(0, Math.min(r, w / 2, h / 2));
+    ctx.beginPath(); ctx.moveTo(x + q, y); ctx.arcTo(x + w, y, x + w, y + h, q);
+    ctx.arcTo(x + w, y + h, x, y + h, q); ctx.arcTo(x, y + h, x, y, q);
+    ctx.arcTo(x, y, x + w, y, q); ctx.closePath();
+  }
+  function glow(x, y, radius, color, alpha) {
+    ctx.save(); ctx.globalAlpha = alpha;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, radius);
+    g.addColorStop(0, color); g.addColorStop(1, color + '00');
+    ctx.fillStyle = g; ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2); ctx.restore();
+  }
+  function ellipse(x, y, rx, ry, fill, rotation = 0) {
+    ctx.beginPath(); ctx.ellipse(x, y, Math.max(0, rx), Math.max(0, ry), rotation, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill();
+  }
+  function star(x, y, r, color, angle = 0) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(angle); ctx.beginPath();
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 - Math.PI / 2, v = i % 2 ? r * .29 : r; const x1 = Math.cos(a) * v, y1 = Math.sin(a) * v; if (i) ctx.lineTo(x1, y1); else ctx.moveTo(x1, y1); }
+    ctx.closePath(); ctx.fillStyle = color; ctx.fill(); ctx.restore();
+  }
+  ctx.save(); ctx.clearRect(0, 0, 960, 540); ctx.beginPath(); ctx.rect(0, 0, 960, 540); ctx.clip();
+  ctx.fillStyle = p.back; ctx.fillRect(0, 0, 960, 540);
+  const floor = ctx.createLinearGradient(0, 0, 960, 540); floor.addColorStop(0, p.floor); floor.addColorStop(1, p.back);
+  ctx.fillStyle = floor; ctx.fillRect(12, 12, 936, 516);
+  for (let y = 16; y < 530; y += 44) for (let x = 16; x < 950; x += 44) {
+    const seed = x * .3 + y * 2.17; ctx.globalAlpha = .22 + noise(seed) * .24; ctx.fillStyle = p.tile; ctx.fillRect(x + 1, y + 1, 42, 42);
+    ctx.globalAlpha = .17; ctx.strokeStyle = p.grid; ctx.lineWidth = 1; ctx.strokeRect(x + .5, y + .5, 43, 43);
+    if (noise(seed + 2) > .69) { ctx.globalAlpha = .24; ctx.fillStyle = p.mist; ctx.fillRect(x + 8 + noise(seed + 3) * 22, y + 9 + noise(seed + 4) * 20, 1.5, 1.5); }
+  }
+  ctx.globalAlpha = 1;
+  /* Roof reflections and diagonal mullion shadows stay behind every game object. */
+  ctx.save(); ctx.globalAlpha = level.theme === 'glass' ? .11 : .055; ctx.fillStyle = p.glass;
+  for (let x = -260; x < 1200; x += 190) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 92, 0); ctx.lineTo(x + 390, 540); ctx.lineTo(x + 340, 540); ctx.closePath(); ctx.fill(); }
+  ctx.globalAlpha = .055; ctx.fillStyle = '#020c0b';
+  for (let x = -180; x < 1000; x += 190) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 10, 0); ctx.lineTo(x + 350, 540); ctx.lineTo(x + 340, 540); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+  glow(140 + Math.sin(scroll * .002) * 12, 44, 320, p.light, .085);
+  glow(840 - Math.cos(scroll * .002) * 10, 470, 270, p.mist, .09);
+  /* Soft specks are visual atmosphere, never collision objects. */
+  for (let i = 0; i < 25; i++) {
+    const x = (noise(i + 10) * 940 + scroll * (.018 + noise(i + 34) * .025) + 960) % 960;
+    const y = 24 + noise(i + 70) * 492 + Math.sin(time * .35 + i) * 4;
+    ellipse(x, y, i % 7 === 0 ? 1.5 : .7, i % 7 === 0 ? 1.5 : .7, i % 7 === 0 ? '#bddcb384' : '#a6c5b12c');
+  }
+  /* The border reads as a greenhouse frame, with restrained living corners. */
+  ctx.strokeStyle = '#071511'; ctx.lineWidth = 15; ctx.strokeRect(2, 2, 956, 536);
+  ctx.strokeStyle = p.edge; ctx.globalAlpha = .38; ctx.lineWidth = 1; ctx.strokeRect(8.5, 8.5, 943, 523); ctx.globalAlpha = 1;
+  [[14, 14, 1, 1], [946, 14, -1, 1], [14, 526, 1, -1], [946, 526, -1, -1]].forEach(([x, y, sx, sy], corner) => {
+    ctx.save(); ctx.translate(x, y); ctx.scale(sx, sy); ctx.strokeStyle = p.edge; ctx.globalAlpha = .5; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(26, 3, 47, 0); ctx.moveTo(0, 0); ctx.quadraticCurveTo(3, 26, 0, 47); ctx.stroke();
+    for (let i = 0; i < 5; i++) { ctx.globalAlpha = .45; ellipse(7 + i * 8, 3 + Math.sin(i) * 2, 5, 2, p.leaf, -.4); ellipse(3 + Math.cos(i) * 2, 8 + i * 8, 2, 5, p.leaf, .4); }
+    ctx.restore();
+  });
+  /* Walls are opaque, outlined, and exactly aligned with their solid rectangles. */
+  (level.walls || []).forEach((wall, index) => {
+    const { x, y, w, h } = wall; if (w <= 0 || h <= 0) return;
+    ctx.save(); ctx.shadowColor = '#03120bc4'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 5;
+    rounded(x, y, w, h, 5); ctx.fillStyle = p.face; ctx.fill(); ctx.shadowColor = 'transparent';
+    rounded(x, y, w, Math.max(1, h - 5), 5); const top = ctx.createLinearGradient(x, y, x, y + h); top.addColorStop(0, p.wall); top.addColorStop(1, p.face); ctx.fillStyle = top; ctx.fill();
+    rounded(x + .5, y + .5, Math.max(0, w - 1), Math.max(0, h - 1), 4); ctx.strokeStyle = p.edge; ctx.globalAlpha = .59; ctx.lineWidth = 1; ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.beginPath(); ctx.rect(x + 2, y + 2, Math.max(0, w - 4), Math.max(0, h - 5)); ctx.clip();
+    ctx.strokeStyle = '#071a183d'; ctx.lineWidth = 2;
+    for (let xx = x + 34; xx < x + w; xx += 36) { ctx.beginPath(); ctx.moveTo(xx, y + 2); ctx.lineTo(xx, y + h); ctx.stroke(); }
+    for (let yy = y + 34; yy < y + h; yy += 36) { ctx.beginPath(); ctx.moveTo(x, yy); ctx.lineTo(x + w, yy); ctx.stroke(); }
+    const count = Math.max(1, Math.floor(w / 17));
+    for (let i = 0; i < count; i++) {
+      const a = index * 37 + i, xx = x + 7 + noise(a) * Math.max(1, w - 14), yy = y + 4 + noise(a + 5) * Math.min(8, h * .3);
+      ellipse(xx, yy, 4 + noise(a + 3) * 3, 1.6, p.leaf, noise(a + 11) * 2 - 1);
+      ellipse(xx + 2, yy + 3, 1.7, 3.7, p.leaf, -.6);
+      if (level.theme === 'glass') { ctx.globalAlpha = .3; ctx.fillStyle = '#a8e6df'; ctx.fillRect(xx, y + 8, 1, Math.max(1, h - 18)); ctx.globalAlpha = 1; }
+    }
+    ctx.restore();
+  });
+  /* Exit frame: locked bronze turns into a luminous mint arch after collecting. */
+  if (level.gate) {
+    const g = level.gate, x = g.x, y = g.y, w = g.w, h = g.h, cx = x + w / 2;
+    glow(cx, y + h / 2, Math.max(w, h) * 1.1, ready ? '#b8f28b' : '#d4b582', ready ? .14 : .04);
+    ctx.save(); ctx.shadowColor = '#020d09a8'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4;
+    rounded(x, y, w, h, Math.min(10, w / 4)); ctx.fillStyle = ready ? '#a6c784' : '#977c54'; ctx.fill(); ctx.shadowColor = 'transparent';
+    const portal = ctx.createLinearGradient(x, y, x, y + h); portal.addColorStop(0, ready ? '#76bda3' : '#17322d'); portal.addColorStop(.5, ready ? '#2c7b71' : '#102721'); portal.addColorStop(1, '#102b28');
+    rounded(x + 4, y + 5, Math.max(1, w - 8), Math.max(1, h - 8), Math.min(8, w / 5)); ctx.fillStyle = portal; ctx.fill();
+    ctx.strokeStyle = ready ? '#e3ffc0' : '#d2b983'; ctx.globalAlpha = .7; ctx.lineWidth = 1; rounded(x + 1.5, y + 1.5, w - 3, h - 3, Math.min(9, w / 4)); ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.textAlign = 'center'; ctx.font = '700 8px system-ui, sans-serif'; ctx.fillStyle = ready ? '#e9ffd9' : '#ceb78b'; ctx.fillText(ready ? 'EXIT' : 'LOCKED', cx, y + 13);
+    if (ready) {
+      for (let i = 0; i < 3; i++) { const a = (time * .3 + i / 3) % 1; ctx.globalAlpha = (1 - a) * .55; ctx.strokeStyle = '#d6ffb5'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(cx, y + h * .57, Math.max(2, (w * .35) * a), Math.max(2, (h * .32) * a), 0, 0, Math.PI * 2); ctx.stroke(); }
+      ctx.globalAlpha = .85; star(cx, y + h * .55, 7, '#e1ffc1', Math.sin(time) * .05);
+    } else {
+      const cy = y + h * .55; ctx.strokeStyle = '#c6ad7b'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy - 3, 4, Math.PI, 0); ctx.stroke(); rounded(cx - 6, cy - 3, 12, 10, 2); ctx.fillStyle = '#bca06c'; ctx.fill(); ellipse(cx, cy + 1, 1.1, 1.8, '#324332');
+      ctx.font = '600 8px system-ui, sans-serif'; ctx.fillStyle = '#d4c7a5'; ctx.fillText(collected.size + '/' + spores.length, cx, y + h - 8);
+    }
+    ctx.restore();
+  }
+  spores.forEach((s, index) => {
+    const cx = s.x + (s.w || 22) / 2, cy = s.y + (s.h || 22) / 2;
+    if (collected.has(index)) { ctx.save(); ctx.globalAlpha = .35; ellipse(cx, cy + 7, 3.5, 1.5, p.leaf); ctx.restore(); return; }
+    const bob = Math.sin(time * 1.9 + index * 1.6) * 1.4, pulse = .15 + Math.sin(time * 2 + index) * .025;
+    glow(cx, cy, 28, '#f1d877', pulse); ellipse(cx, cy + 8, 7.5, 2.2, '#081b156e');
+    ctx.save(); ctx.translate(cx, cy + bob); ctx.strokeStyle = '#bc9d4f'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0, 7); ctx.quadraticCurveTo(-2, 2, 0, -2); ctx.stroke();
+    ellipse(-4.2, 3, 4.3, 1.8, '#c9ab61', -.45); ellipse(3.8, .7, 4, 1.7, '#e1c77b', .5);
+    star(0, -2, 9, '#e9c867', Math.sin(time * .7 + index) * .08); star(0, -2, 4.7, '#fff4bd');
+    ellipse(-1.5, -5, 1.4, 1.4, '#fffce2'); star(10, -10, 2.3, '#f5e3a5', Math.PI / 4); ctx.restore();
+  });
+  (run.enemies || []).forEach((e, index) => {
+    const x = e.x, y = e.y, w = e.w || 28, h = e.h || 28, cx = x + w / 2, cy = y + h / 2;
+    ellipse(cx + 1, y + h - 1, w * .47, 5, '#0612107a'); glow(cx, cy, Math.max(w, h) * .9, '#f38489', .07);
+    ctx.save(); ctx.translate(cx, cy); const body = ctx.createLinearGradient(0, -h / 2, 0, h / 2); body.addColorStop(0, '#e99b99'); body.addColorStop(1, '#a94962');
+    rounded(-w / 2 + 1, -h / 2 + 1, w - 2, h - 2, Math.min(8, w / 3)); ctx.fillStyle = body; ctx.fill(); ctx.strokeStyle = '#f7bcb0'; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.fillStyle = '#69364c'; rounded(-w * .34, -h * .1, w * .68, h * .33, 4); ctx.fill();
+    const scan = Math.sin(time * 1.4 + index * 2) * 2; ellipse(-w * .16 + scan, h * .05, 1.8, 2, '#ffe6bc'); ellipse(w * .16 + scan, h * .05, 1.8, 2, '#ffe6bc');
+    ctx.strokeStyle = '#ffe0b4'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-4, -h * .29); ctx.lineTo(0, -h * .4); ctx.lineTo(4, -h * .29); ctx.stroke();
+    ellipse(-w * .25, -h * .25, w * .12, 1.6, '#ffd3c6', -.35);
+    ctx.fillStyle = '#71445a'; ctx.fillRect(-w * .3, h / 2 - 3, 4, 3); ctx.fillRect(w * .3 - 4, h / 2 - 3, 4, 3); ctx.restore();
+  });
+  const player = run.player, x = player.x, y = player.y, w = player.w || 30, h = player.h || 24, facing = player.facing === -1 ? -1 : 1;
+  /* Dash trails are faint echoes; the solid cyan body is always the actual player. */
+  if (run.dashTime > 0) for (let i = 3; i > 0; i--) { ctx.save(); ctx.globalAlpha = .04 + (3 - i) * .045; rounded(x - facing * i * 8, y + 3 + i, w, h - 3, 10); ctx.fillStyle = '#9cf6dd'; ctx.fill(); ctx.restore(); }
+  ellipse(x + w / 2 + 1, y + h, w * .47, 4.5, '#0417149c'); glow(x + w / 2, y + h / 2, 30, '#6ee4d8', .11);
+  ctx.save(); if (run.invulnerable > 0) ctx.globalAlpha = .72 + Math.sin(time * 9) * .2;
+  const body = ctx.createLinearGradient(x, y, x, y + h); body.addColorStop(0, '#b9fff0'); body.addColorStop(.38, '#7de3d5'); body.addColorStop(1, '#29a9b2');
+  ctx.beginPath(); ctx.moveTo(x + 2, y + h - 5); ctx.bezierCurveTo(x - 1, y + 7, x + 5, y, x + w / 2, y + 1); ctx.bezierCurveTo(x + w - 4, y - 1, x + w + 1, y + 9, x + w - 2, y + h - 5);
+  ctx.quadraticCurveTo(x + w - 3, y + h + 1, x + w - 9, y + h - 1); ctx.quadraticCurveTo(x + w / 2, y + h + 2, x + 8, y + h - 1); ctx.quadraticCurveTo(x + 2, y + h + 1, x + 2, y + h - 5); ctx.closePath(); ctx.fillStyle = body; ctx.fill(); ctx.strokeStyle = '#2c7779'; ctx.lineWidth = 1.2; ctx.stroke();
+  ellipse(x + w * .3, y + h * .25, w * .15, 2.1, '#ecfff69c', -.4);
+  const eyeY = y + h * .5, look = facing * 1.6; ellipse(x + w * .34 + look, eyeY, 1.8, 2.7, '#143e46'); ellipse(x + w * .67 + look, eyeY, 1.8, 2.7, '#143e46');
+  ellipse(x + w * .34 + look - .4, eyeY - .8, .6, .8, '#ffffff'); ellipse(x + w * .67 + look - .4, eyeY - .8, .6, .8, '#ffffff');
+  ellipse(x + w * .21 + look, eyeY + 4, 2, 1, '#c4f1cb99'); ellipse(x + w * .78 + look, eyeY + 4, 2, 1, '#c4f1cb99');
+  ctx.strokeStyle = '#23666b'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x + w * .51 + look, eyeY + 3.3, 1.7, .1, Math.PI - .1); ctx.stroke(); ctx.restore();
+  if (run.invulnerable > 0) { ctx.save(); ctx.strokeStyle = '#f0f9c5'; ctx.lineWidth = 1.2; ctx.setLineDash([3, 5]); ctx.beginPath(); ctx.ellipse(x + w / 2, y + h / 2, w * .64, h * .75, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
+  if (showHitboxes) {
+    ctx.save(); ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
+    function hit(rect, color) { ctx.strokeStyle = color; ctx.strokeRect(rect.x + .5, rect.y + .5, (rect.w || 22) - 1, (rect.h || 22) - 1); }
+    (level.walls || []).forEach(r => hit(r, '#d4fa65')); (run.enemies || []).forEach(r => hit(r, '#ff9cae'));
+    spores.forEach((r, i) => { if (!collected.has(i)) hit(r, '#ffe6a0'); }); if (level.gate) hit(level.gate, '#ede9db'); hit(player, '#80ffff');
+    ctx.setLineDash([]); ctx.font = '700 9px system-ui, sans-serif'; ctx.fillStyle = '#b9fff0'; ctx.fillText('PLAYER', x, Math.max(20, y - 5)); ctx.restore();
+  }
+  ctx.restore();
+}
+const byId = id => document.getElementById(id);
+const box = (x, y, w, h) => ({ x, y, w, h });
+const spores = (...points) => points.map(([x, y]) => box(x, y, 22, 22));
+const red = (x, y, dx, dy, period, kind, phase = 0) => ({ ...box(x, y, kind === 'keeper' ? 48 : 37, kind === 'keeper' ? 39 : 31), dx, dy, period, kind, phase });
+const levels = [
+  {
+    name: 'Moss Gate',
+    theme: 'moss',
+    briefing: 'Explore the clearing, pick up all three gold spores, then reach the gate on the far right.',
+    spawn: { x: 66, y: 252 },
+    spores: spores([186, 114], [425, 402], [746, 114]),
+    gate: box(855, 226, 66, 83),
+    walls: [box(257, 58, 91, 153), box(280, 337, 84, 145), box(532, 169, 97, 193), box(739, 342, 134, 100)],
+    enemies: [red(369, 202, 110, 0, 4.3, 'keeper'), red(686, 253, 94, 0, 4.8, 'scout', 1)]
+  },
+  {
+    name: 'Glass Run',
+    theme: 'glass',
+    briefing: 'The planters form a winding route. Watch the patrols and dash through open gaps.',
+    spawn: { x: 70, y: 430 },
+    spores: spores([87, 97], [478, 440], [733, 211]),
+    gate: box(831, 62, 70, 87),
+    walls: [box(179, 110, 85, 383), box(352, 47, 84, 304), box(544, 185, 86, 306), box(729, 350, 149, 74)],
+    enemies: [red(289, 126, 0, 180, 5.2, 'scout'), red(452, 238, 0, 143, 3.8, 'keeper', 1.3), red(659, 276, 200, 0, 5, 'scout', 1.2)]
+  },
+  {
+    name: 'Signal Core',
+    theme: 'core',
+    briefing: 'Three patrols cross the core. Time your dash, gather the last spores, and bring the greenhouse back online.',
+    spawn: { x: 66, y: 256 },
+    spores: spores([216, 70], [469, 270], [738, 438]),
+    gate: box(841, 88, 71, 88),
+    walls: [box(148, 159, 139, 54), box(151, 343, 140, 54), box(392, 111, 178, 54), box(392, 374, 178, 54), box(659, 75, 63, 146), box(659, 324, 63, 147)],
+    enemies: [red(307, 192, 0, 145, 3.5, 'scout'), red(409, 217, 163, 0, 3.85, 'keeper', 1.5), red(747, 239, 135, 0, 3.7, 'scout', 2)]
+  }
+];
+
+const canvas = byId('field');
+const ctx = canvas.getContext('2d');
+const preferences = matchMedia('(prefers-reduced-motion: reduce)');
+let backdropMotion = !preferences.matches;
+let showHitboxes = false;
+let audio = null;
+let soundOn = false;
+const recordKey = 'shunta-moonmoss-times-v1';
+let records = levels.map(() => null);
+try {
+  const saved = JSON.parse(localStorage.getItem(recordKey));
+  if (Array.isArray(saved)) records = levels.map((_, i) => Number.isFinite(saved[i]) && saved[i] >= 0 ? saved[i] : null);
+} catch {
+  // The game also works when browser storage is disabled.
+}
+let stage = 0;
+let run = createRun(levels[stage]);
+let screen = 'ready';
+let drift = 0;
+let visualTime = 0;
+let lastFrame = 0;
+let seenNotice = 0;
+const heldKeys = new Set();
+const heldPointers = new Map();
+const tapUntil = new Map();
+let queuedDash = false;
+const stageButtons = [...document.querySelectorAll('[data-stage]')];
+
+function say(message) {
+  if (byId('status').textContent !== message) byId('status').textContent = message;
+}
+
+function clock(seconds) {
+  const whole = Math.floor(seconds);
+  return Math.floor(whole / 60) + ':' + String(whole % 60).padStart(2, '0');
+}
+
+function renderHUD() {
+  const values = { habitat: levels[stage].name, sporeCount: run.collected.size + ' / ' + run.level.spores.length, time: clock(run.elapsed) };
+  Object.entries(values).forEach(([id, value]) => {
+    if (byId(id).textContent !== value) byId(id).textContent = value;
+  });
+  const hearts = Array.from({ length: 3 }, (_, i) => i < run.lives ? '♥' : '♡').join(' ');
+  if (byId('lives').textContent !== hearts) {
+    byId('lives').textContent = hearts;
+    byId('lives').setAttribute('aria-label', run.lives + (run.lives === 1 ? ' life' : ' lives'));
+  }
+  byId('dashBar').style.width = Math.max(0, 1 - run.dashCooldown / 0.9) * 100 + '%';
+  const dashLabel = run.dashCooldown > 0 ? 'Recharging' : 'Ready';
+  if (byId('dashLabel').textContent !== dashLabel) byId('dashLabel').textContent = dashLabel;
+}
+
+function renderRoute() {
+  stageButtons.forEach((button, index) => {
+    const accessible = index === 0 || records[index - 1] !== null;
+    button.disabled = !accessible;
+    button.setAttribute('aria-current', index === stage ? 'true' : 'false');
+    button.querySelector('small').textContent = records[index] !== null
+      ? 'Best ' + clock(records[index])
+      : accessible ? 'Ready' : 'Locked';
+  });
+}
+
+function clearInput() {
+  heldKeys.clear();
+  heldPointers.clear();
+  tapUntil.clear();
+  queuedDash = false;
+}
+
+function renderOverlay(focus = false) {
+  const overlay = byId('overlay');
+  const button = byId('overlayAction');
+  overlay.hidden = screen === 'playing';
+  byId('pause').disabled = !['playing', 'paused'].includes(screen);
+  byId('pause').textContent = screen === 'paused' ? 'Resume' : 'Pause';
+  if (screen === 'playing') {
+    if (focus) canvas.focus({ preventScroll: true });
+    return;
+  }
+  const title = byId('overlayTitle');
+  const tag = byId('overlayTag');
+  const message = byId('overlayMessage');
+  const finale = stage === levels.length - 1;
+  if (screen === 'ready') {
+    tag.textContent = 'HABITAT ' + (stage + 1) + ' OF ' + levels.length;
+    title.textContent = levels[stage].name;
+    message.textContent = levels[stage].briefing;
+    button.textContent = stage === 0 ? 'Start game' : 'Enter habitat';
+  } else if (screen === 'paused') {
+    tag.textContent = levels[stage].name.toUpperCase();
+    title.textContent = 'Paused';
+    message.textContent = 'Resume when you are ready to explore.';
+    button.textContent = 'Resume game';
+  } else if (screen === 'lost') {
+    tag.textContent = levels[stage].name.toUpperCase();
+    title.textContent = 'Out of hearts';
+    message.textContent = 'Try the route again with three fresh lives.';
+    button.textContent = 'Try again';
+  } else {
+    tag.textContent = finale ? 'ALL HABITATS CLEARED' : 'HABITAT CLEARED';
+    title.textContent = finale ? 'Greenhouse restored!' : 'Gate opened!';
+    message.textContent = 'Three spores collected in ' + clock(run.elapsed) + '. ' +
+      (finale ? 'Replay any habitat to beat your best time.' : 'The next habitat is ready.');
+    button.textContent = finale ? 'Play again' : 'Next habitat';
+  }
+  if (focus) button.focus({ preventScroll: true });
+}
+
+function prepareStage(index, start = false) {
+  stage = index;
+  run = createRun(levels[stage]);
+  seenNotice = 0;
+  clearInput();
+  visualTime = 0;
+  drift = 0;
+  screen = start ? 'playing' : 'ready';
+  say('Collect three spores to open the gate.');
+  renderHUD();
+  renderRoute();
+  renderOverlay(true);
+}
+
+function pauseGame() {
+  if (screen !== 'playing' && screen !== 'paused') return;
+  screen = screen === 'playing' ? 'paused' : 'playing';
+  clearInput();
+  say(screen === 'paused' ? 'Game paused.' : 'Back to the greenhouse.');
+  renderOverlay(true);
+}
+
+function playNotes(notes) {
+  if (!soundOn || !audio || audio.state !== 'running') return;
+  notes.forEach((pitch, index) => {
+    const oscillator = audio.createOscillator();
+    const volume = audio.createGain();
+    const start = audio.currentTime + index * 0.095;
+    oscillator.type = 'sine';
+    oscillator.frequency.value = pitch;
+    volume.gain.setValueAtTime(0.0001, start);
+    volume.gain.exponentialRampToValueAtTime(0.09, start + 0.014);
+    volume.gain.exponentialRampToValueAtTime(0.0001, start + 0.22);
+    oscillator.connect(volume);
+    volume.connect(audio.destination);
+    oscillator.start(start);
+    oscillator.stop(start + 0.24);
+  });
+}
+
+byId('sound').addEventListener('click', async () => {
+  if (!soundOn) {
+    try {
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      if (!Audio) throw Error('Audio unavailable');
+      audio ??= new Audio();
+      await audio.resume();
+      soundOn = true;
+      playNotes([523, 659]);
+    } catch {
+      say('Sound is unavailable in this browser.');
+    }
+  } else soundOn = false;
+  byId('sound').setAttribute('aria-pressed', String(soundOn));
+  byId('sound').textContent = soundOn ? 'Sound on' : 'Sound off';
+});
+
+function renderMotionPreference() {
+  byId('motion').setAttribute('aria-pressed', String(backdropMotion));
+  byId('motion').textContent = backdropMotion ? 'Background on' : 'Background off';
+}
+
+byId('motion').addEventListener('click', () => {
+  backdropMotion = !backdropMotion;
+  renderMotionPreference();
+});
+byId('hitboxes').addEventListener('click', () => {
+  showHitboxes = !showHitboxes;
+  byId('hitboxes').setAttribute('aria-pressed', String(showHitboxes));
+  byId('hitboxes').textContent = showHitboxes ? 'Hide hitboxes' : 'Show hitboxes';
+});
+byId('pause').addEventListener('click', pauseGame);
+byId('restart').addEventListener('click', () => prepareStage(stage, screen === 'playing' || screen === 'paused'));
+byId('overlayAction').addEventListener('click', () => {
+  if (screen === 'won') prepareStage((stage + 1) % levels.length);
+  else if (screen === 'lost') prepareStage(stage, true);
+  else if (screen === 'paused') pauseGame();
+  else if (screen === 'ready') {
+    screen = 'playing';
+    renderOverlay(true);
+    say('Explore the greenhouse. The gate needs three spores.');
+  }
+});
+stageButtons.forEach((button, index) => button.addEventListener('click', () => {
+  if (index !== stage) prepareStage(index);
+}));
+
+const keyDirections = { ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right', ArrowUp: 'up', w: 'up', ArrowDown: 'down', s: 'down' };
+const normalizedKey = event => event.key.length === 1 ? event.key.toLowerCase() : event.key;
+document.addEventListener('keydown', event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.target.matches('input,textarea,select,[contenteditable]')) return;
+  const key = normalizedKey(event);
+  if (key === 'p' || key === 'Escape') {
+    if (!event.repeat && ['playing', 'paused'].includes(screen)) {
+      event.preventDefault();
+      pauseGame();
+    }
+    return;
+  }
+  if (screen !== 'playing') return;
+  if (Object.hasOwn(keyDirections, key)) {
+    event.preventDefault();
+    heldKeys.add(key);
+  } else if (key === ' ' && !event.target.closest('button,summary,a')) {
+    event.preventDefault();
+    if (!event.repeat) queuedDash = true;
+  }
+});
+document.addEventListener('keyup', event => heldKeys.delete(normalizedKey(event)));
+window.addEventListener('blur', clearInput);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && screen === 'playing') pauseGame();
+});
+
+document.querySelectorAll('[data-dir]').forEach(button => {
+  const direction = button.dataset.dir;
+  button.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || screen !== 'playing') return;
+    event.preventDefault();
+    button.setPointerCapture(event.pointerId);
+    heldPointers.set(event.pointerId, direction);
+    tapUntil.set(direction, performance.now() + 95);
+  });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => {
+    button.addEventListener(type, event => heldPointers.delete(event.pointerId));
+  });
+  button.addEventListener('click', event => {
+    if (event.detail === 0 && screen === 'playing') tapUntil.set(direction, performance.now() + 155);
+  });
+});
+byId('dashTouch').addEventListener('pointerdown', event => {
+  if (event.button !== 0 || screen !== 'playing') return;
+  event.preventDefault();
+  queuedDash = true;
+});
+byId('dashTouch').addEventListener('click', event => {
+  if (event.detail === 0 && screen === 'playing') queuedDash = true;
+});
+
+function readInput(now) {
+  const directions = new Set([...heldKeys].map(key => keyDirections[key]));
+  heldPointers.forEach(direction => directions.add(direction));
+  tapUntil.forEach((until, direction) => {
+    if (now < until) directions.add(direction);
+    else tapUntil.delete(direction);
+  });
+  const x = Number(directions.has('right')) - Number(directions.has('left'));
+  const y = Number(directions.has('down')) - Number(directions.has('up'));
+  const dash = queuedDash;
+  queuedDash = false;
+  return { x, y, dash };
+}
+
+function loop(now) {
+  const dt = lastFrame ? Math.min((now - lastFrame) / 1000, 1 / 30) : 0;
+  lastFrame = now;
+  if (screen === 'playing') {
+    const previous = { lives: run.lives, spores: run.collected.size };
+    updateRun(run, readInput(now), dt);
+    if (run.noticeId !== seenNotice) {
+      seenNotice = run.noticeId;
+      say(run.notice);
+    }
+    if (run.mode === 'won') {
+      if (records[stage] === null || run.elapsed < records[stage]) records[stage] = run.elapsed;
+      try { localStorage.setItem(recordKey, JSON.stringify(records)); } catch { /* Session still works. */ }
+      playNotes([523, 659, 784, 1047]);
+      screen = 'won';
+      clearInput();
+      renderRoute();
+      renderOverlay(true);
+    } else if (run.mode === 'lost') {
+      playNotes([247, 165]);
+      screen = 'lost';
+      clearInput();
+      renderOverlay(true);
+    } else if (run.lives < previous.lives) playNotes([294, 220]);
+    else if (run.collected.size > previous.spores) playNotes([659, 880]);
+    renderHUD();
+  }
+  if (screen === 'ready' || screen === 'playing') {
+    if (!preferences.matches) visualTime += dt;
+    if (backdropMotion) drift += dt * 22;
+  }
+  drawStage(ctx, run, visualTime, drift, showHitboxes);
+  requestAnimationFrame(loop);
+}
+
+renderMotionPreference();
+renderHUD();
+renderRoute();
+renderOverlay();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
