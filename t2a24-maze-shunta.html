@@ -1,96 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>T2A24 Maze by Shunta</title>
 
+    <style>
+        #myGameArea {
+            position: relative;
+            width: 900px;
+            height: 500px;
+            border: 2px solid darkgreen;
+            overflow: hidden;
+        }
+    </style>
+</head>
 
-<body id="myBody" style="background-repeat:repeat; background-size: 80%" background="myBackground01.jpg">
+<body id="myBody"
+      style="background-image:url('myBackground01.jpg');
+             background-repeat:repeat;
+             background-size:80%;"
+      onkeydown="myKeyDown(event)">
 
-<h1 align=center><font color=red>t2a24-maze-shunta.html</font></h1>
+<h1 align="center" style="color:red;">
+    t2a24-maze-shunta.html
+</h1>
 
+<p>Use WASD or Arrow Keys to move.</p>
+<p>Avoid the walls and reach the green GOAL!</p>
+
+<p id="myStatus">Moves: 0 | Wall Hits: 0</p>
+<p id="myMessage">Find your way through the maze!</p>
 
 <script>
 
-   // global variables here
-   let myGlobalX = 0
-   let myClock
+// Teacher's global variables
+let myGlobalX = 0;
+let myClock;
+
+// NEW: Game variables
+let myMoves = 0;
+let myWallHits = 0;
+let myHasWon = false;
 
 
-   // global functions here
-function myHitOther(my1,my2){
-   left1   = parseInt(document.getElementById(my1).style.left)
-   right1  = left1 + parseInt(document.getElementById(my1).style.width)
-   top1    = parseInt(document.getElementById(my1).style.top)   
-   bottom1 = top1   + parseInt(document.getElementById(my1).style.height)
-   left2   = parseInt(document.getElementById(my2).style.left)
-   right2  = left2 + parseInt(document.getElementById(my2).style.width)
-   top2    = parseInt(document.getElementById(my2).style.top)   
-   bottom2 = top2   + parseInt(document.getElementById(my2).style.height)
-   if ((right1  >=  left2  ) &&      	   
-       (bottom1 >=  top2   ) &&
-       (left1   <=  right2 ) &&
-       (top1    <=  bottom2) ){
-       return true
-   }
+// Teacher's collision detection function
+function myHitOther(my1, my2) {
+
+    let left1 = parseInt(
+        document.getElementById(my1).style.left
+    );
+
+    let right1 = left1 + parseInt(
+        document.getElementById(my1).style.width
+    );
+
+    let top1 = parseInt(
+        document.getElementById(my1).style.top
+    );
+
+    let bottom1 = top1 + parseInt(
+        document.getElementById(my1).style.height
+    );
+
+    let left2 = parseInt(
+        document.getElementById(my2).style.left
+    );
+
+    let right2 = left2 + parseInt(
+        document.getElementById(my2).style.width
+    );
+
+    let top2 = parseInt(
+        document.getElementById(my2).style.top
+    );
+
+    let bottom2 = top2 + parseInt(
+        document.getElementById(my2).style.height
+    );
+
+    if (right1 >= left2 &&
+        bottom1 >= top2 &&
+        left1 <= right2 &&
+        top1 <= bottom2) {
+
+        return true;
+    }
+
+    return false;
 }
 
 
-function myCheckHit(){
+// NEW: Update game statistics
+function myUpdateStatus() {
 
-   if ( myHitOther('myImg01','myImg02') ){
-       //alert('you lose')
-      document.getElementById('myImg01').style.left = '20px'
-   }   
-   
-   if ( myHitOther('myImg01','myImg03') ){
-       //alert('you lose')
-      document.getElementById('myImg01').style.left = '20px'
-   }   
-   
-
-
-   // YOU WIN and go to next level!
-
-   if ( myHitOther('myImg01','myImg04') ){
-       alert('You Win, now go to the next level')
-      document.getElementById('myImg01').style.left = '20px'
-      location = 'https://www.google.ca'
-   }
-
-   // more if statements here
-
+    document.getElementById('myStatus').textContent =
+        'Moves: ' + myMoves +
+        ' | Wall Hits: ' + myWallHits;
 }
 
+
+// Teacher's collision response function
+function myCheckHit(myOldX, myOldY) {
+
+    let myPlayer =
+        document.getElementById('myImg01');
+
+    // Check collisions with all four walls
+    if (myHitOther('myImg01', 'myImg02') ||
+        myHitOther('myImg01', 'myImg03') ||
+        myHitOther('myImg01', 'myImg05') ||
+        myHitOther('myImg01', 'myImg06')) {
+
+        // Return to the previous position
+        myPlayer.style.left = myOldX + 'px';
+        myPlayer.style.top = myOldY + 'px';
+
+        myWallHits++;
+
+        document.getElementById('myMessage')
+            .textContent = 'Wall hit! Try another direction.';
+
+        myUpdateStatus();
+
+        return false;
+    }
+
+    // Original: Check the winning condition
+    if (myHitOther('myImg01', 'myImg04')) {
+
+        myHasWon = true;
+
+        document.getElementById('myMessage')
+            .textContent = 'YOU WIN! You completed the maze!';
+
+        clearInterval(myClock);
+
+    } else {
+
+        document.getElementById('myMessage')
+            .textContent = 'Find your way through the maze!';
+
+    }
+
+    return true;
+}
+
+
+// NEW: Move player
+function myMovePlayer(myX, myY) {
+
+    if (myHasWon) {
+        return;
+    }
+
+    let myPlayer =
+        document.getElementById('myImg01');
+
+    let myArea =
+        document.getElementById('myGameArea');
+
+    // Remember the previous position
+    let myOldX = parseInt(myPlayer.style.left);
+    let myOldY = parseInt(myPlayer.style.top);
+
+    // Calculate the new position
+    let myNewX = myOldX + myX;
+    let myNewY = myOldY + myY;
+
+    // Keep the player inside the maze
+    myNewX = Math.max(
+        0,
+        Math.min(
+            myNewX,
+            myArea.clientWidth - myPlayer.offsetWidth
+        )
+    );
+
+    myNewY = Math.max(
+        0,
+        Math.min(
+            myNewY,
+            myArea.clientHeight - myPlayer.offsetHeight
+        )
+    );
+
+    // Do not count a move if the position did not change
+    if (myNewX === myOldX &&
+        myNewY === myOldY) {
+
+        return;
+    }
+
+    myPlayer.style.left = myNewX + 'px';
+    myPlayer.style.top = myNewY + 'px';
+
+    // Check the new position
+    if (myCheckHit(myOldX, myOldY)) {
+
+        myMoves++;
+
+        myUpdateStatus();
+    }
+}
+
+
+// NEW: Keyboard controls
+function myKeyDown(event) {
+
+    let myKey = event.key.toLowerCase();
+
+    if (myKey === 'd' || myKey === 'arrowright') {
+
+        event.preventDefault();
+        myMovePlayer(10, 0);
+
+    } else if (myKey === 's' || myKey === 'arrowdown') {
+
+        event.preventDefault();
+        myMovePlayer(0, 10);
+
+    } else if (myKey === 'a' || myKey === 'arrowleft') {
+
+        event.preventDefault();
+        myMovePlayer(-10, 0);
+
+    } else if (myKey === 'w' || myKey === 'arrowup') {
+
+        event.preventDefault();
+        myMovePlayer(0, -10);
+    }
+}
+
+
+// NEW: Restart game
+function myRestart() {
+
+    myMoves = 0;
+    myWallHits = 0;
+    myHasWon = false;
+
+    document.getElementById('myImg01')
+        .style.left = '50px';
+
+    document.getElementById('myImg01')
+        .style.top = '190px';
+
+    clearInterval(myClock);
+
+    myGlobalX = 0;
+
+    document.getElementById('myBody')
+        .style.backgroundPosition = '0px 0px';
+
+    myUpdateStatus();
+
+    document.getElementById('myMessage')
+        .textContent = 'Find your way through the maze!';
+}
 
 </script>
 
 
+<!-- Teacher's original background movement -->
+
+<input type="button"
+       value="Auto Background Left"
+       onclick="{
+           if (!myHasWon) {
+
+               clearInterval(myClock);
+
+               let myTemp = '100px 0px';
+
+               myClock = setInterval(function() {
+
+                   myGlobalX -= 5;
+
+                   myTemp = myGlobalX + 'px 0px';
+
+                   document.getElementById('myBody')
+                       .style.backgroundPosition = myTemp;
+
+               }, 100);
+           }
+       }">
+
+<input type="button"
+       value="Stop Background"
+       onclick="clearInterval(myClock)">
+
+<br><br>
 
 
-<input type=button value="Auto Background Left" onclick="{
-  clearInterval(myClock)
-  let myTemp = '100px 0px'
-  myClock = setInterval(function(){
-      myGlobalX -= 5
-      myTemp =  myGlobalX + 'px 0px'
-      document.getElementById('myBody').style.backgroundPosition = myTemp
-  }, 100)
-    
-}">
+<!-- Teacher's original movement buttons -->
+
+<input type="button"
+       value="Right"
+       onclick="myMovePlayer(10, 0)">
+
+<input type="button"
+       value="Down"
+       onclick="myMovePlayer(0, 10)">
 
 
-<input type=button value="Right" onTouchStart="{this.click(); event.preventDefault();}" onclick="{
-  document.getElementById('myImg01').style.left = parseInt(document.getElementById('myImg01').style.left) + 10 + 'px'
-  myCheckHit()     // checks for all collisions
-}">
+<!-- NEW: Additional movement buttons -->
 
-<input type=button value="Down" onTouchStart="{this.click(); event.preventDefault();}" onclick="{
-  document.getElementById('myImg01').style.top = parseInt(document.getElementById('myImg01').style.top) + 10 + 'px'
-  myCheckHit()     // checks for all collisions
-}"><br><br>
+<input type="button"
+       value="Left"
+       onclick="myMovePlayer(-10, 0)">
 
+<input type="button"
+       value="Up"
+       onclick="myMovePlayer(0, -10)">
 
+<input type="button"
+       value="Restart Game"
+       onclick="myRestart()">
 
-
-<img id="myImg01" src="myImgNew.jpg"  style="position:absolute; width:100px; height:80px; left: 50px; top:190px;">
-<img id="myImg02" src="myImgNew.jpg"  style="position:absolute; width:10px; height:200px; left:350px; top:90px;">
-<img id="myImg03" src="myImgNew.jpg"  style="position:absolute; width:200px; height:10px; left:500px; top:400px;">
-<img id="myImg04" src="myImgNew.jpg"  style="position:absolute; width:100px; height:80px; left:800px; top:400px;">
+<br><br>
 
 
+<div style="max-width:100%; overflow-x:auto;">
+
+<div id="myGameArea">
+
+    <!-- Original: Player -->
+    <img id="myImg01"
+         src="myImage01.png"
+         alt="Player"
+         style="position:absolute;
+                width:100px;
+                height:80px;
+                left:50px;
+                top:190px;">
+
+    <!-- Original: Vertical wall -->
+    <div id="myImg02"
+         style="position:absolute;
+                width:10px;
+                height:200px;
+                left:350px;
+                top:90px;
+                background-color:darkgreen;">
+    </div>
+
+    <!-- Original: Horizontal wall -->
+    <div id="myImg03"
+         style="position:absolute;
+                width:200px;
+                height:10px;
+                left:500px;
+                top:400px;
+                background-color:darkgreen;">
+    </div>
+
+    <!-- Original: Goal -->
+    <div id="myImg04"
+         style="position:absolute;
+                width:100px;
+                height:80px;
+                left:800px;
+                top:400px;
+                background-color:lightgreen;
+                text-align:center;
+                line-height:80px;
+                font-weight:bold;">
+        GOAL
+    </div>
+
+    <!-- NEW: Extend the first wall -->
+    <div id="myImg05"
+         style="position:absolute;
+                width:10px;
+                height:90px;
+                left:350px;
+                top:0px;
+                background-color:darkgreen;">
+    </div>
+
+    <!-- NEW: Second vertical wall -->
+    <div id="myImg06"
+         style="position:absolute;
+                width:10px;
+                height:320px;
+                left:650px;
+                top:180px;
+                background-color:darkgreen;">
+    </div>
+
+</div>
+
+</div>
+
+</body>
+</html>
