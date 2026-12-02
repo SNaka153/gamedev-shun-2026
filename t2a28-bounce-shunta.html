@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>T2A28 Bounce by Shunta</title>
+
+    <style>
+        #myGameArea {
+            position: relative;
+            width: 720px;
+            height: 500px;
+            border: 2px solid darkgreen;
+            overflow: hidden;
+        }
+    </style>
+</head>
+
+<body id="myBody"
+      style="background-image:url('myBackground01.jpg');
+             background-repeat:repeat;
+             background-size:80%;">
+
+<h6>Version 0.2.0</h6>
+
+<h1 align="center" style="color:red;">
+    t2a28-bounce-shunta.html
+</h1>
+
+<p>Choose a movement direction and watch the slime bounce.</p>
+<p>Reach the green slime to win!</p>
+
+<p id="myStatus">
+    Bounces: 0 | X Speed: 10 | Y Speed: 6
+</p>
+
+<p id="myMessage">
+    Select Auto Right, Auto Down or Auto Diagonal.
+</p>
+
+<script>
+
+// Teacher's global variables
+let myGlobalX = 0;
+let myClock;
+let myTimer01;
+
+let myHorizontalSpeed = 10;
+let myVerticalSpeed = 6;
+
+// NEW: Game variables
+let myBounces = 0;
+let myHasWon = false;
+let myMode = 'Stopped';
+
+
+// Teacher's collision detection function
+function myHitOther(my1, my2) {
+
+    let left1 = parseInt(
+        document.getElementById(my1).style.left
+    );
+
+    let right1 = left1 + parseInt(
+        document.getElementById(my1).style.width
+    );
+
+    let top1 = parseInt(
+        document.getElementById(my1).style.top
+    );
+
+    let bottom1 = top1 + parseInt(
+        document.getElementById(my1).style.height
+    );
+
+    let left2 = parseInt(
+        document.getElementById(my2).style.left
+    );
+
+    let right2 = left2 + parseInt(
+        document.getElementById(my2).style.width
+    );
+
+    let top2 = parseInt(
+        document.getElementById(my2).style.top
+    );
+
+    let bottom2 = top2 + parseInt(
+        document.getElementById(my2).style.height
+    );
+
+    if (right1 >= left2 &&
+        bottom1 >= top2 &&
+        left1 <= right2 &&
+        top1 <= bottom2) {
+
+        return true;
+    }
+
+    return false;
+}
+
+
+// NEW: Display movement information
+function myUpdateStatus() {
+
+    document.getElementById('myStatus').textContent =
+        'Bounces: ' + myBounces +
+        ' | X Speed: ' + myHorizontalSpeed +
+        ' | Y Speed: ' + myVerticalSpeed +
+        ' | Mode: ' + myMode;
+}
+
+
+// Teacher's collision response function
+function myCheckHit() {
+
+    let myPlayer =
+        document.getElementById('myImg01');
+
+    let myArea =
+        document.getElementById('myGameArea');
+
+    let myX = parseInt(myPlayer.style.left);
+    let myY = parseInt(myPlayer.style.top);
+
+    let myMaxX =
+        myArea.clientWidth - myPlayer.offsetWidth;
+
+    let myMaxY =
+        myArea.clientHeight - myPlayer.offsetHeight;
+
+
+    // Original: Bounce at the right boundary
+    if (myX >= myMaxX &&
+        myHorizontalSpeed > 0) {
+
+        myPlayer.style.left = myMaxX + 'px';
+
+        myHorizontalSpeed *= -1;
+
+        myBounces++;
+    }
+
+
+    // Original: Bounce at the left boundary
+    else if (myX <= 0 &&
+             myHorizontalSpeed < 0) {
+
+        myPlayer.style.left = '0px';
+
+        myHorizontalSpeed *= -1;
+
+        myBounces++;
+    }
+
+
+    // NEW: Bounce at the bottom boundary
+    if (myY >= myMaxY &&
+        myVerticalSpeed > 0) {
+
+        myPlayer.style.top = myMaxY + 'px';
+
+        myVerticalSpeed *= -1;
+
+        myBounces++;
+    }
+
+
+    // NEW: Bounce at the top boundary
+    else if (myY <= 0 &&
+             myVerticalSpeed < 0) {
+
+        myPlayer.style.top = '0px';
+
+        myVerticalSpeed *= -1;
+
+        myBounces++;
+    }
+
+
+    // Original: Winning condition
+    if (myHitOther('myImg01', 'myImg02')) {
+
+        myHasWon = true;
+
+        myStopAuto();
+
+        clearInterval(myClock);
+
+        document.getElementById('myMessage')
+            .textContent = 'YOU WIN! You reached the goal!';
+    }
+
+    myUpdateStatus();
+}
+
+
+// Automatic movement
+function myStartAuto(myDirection) {
+
+    if (myHasWon) return;
+
+    clearInterval(myTimer01);
+
+    myMode = myDirection;
+
+    document.getElementById('myMessage')
+        .textContent = 'Auto movement: ' + myDirection;
+
+    myTimer01 = setInterval(function() {
+
+        let myPlayer =
+            document.getElementById('myImg01');
+
+        // Teacher's horizontal movement
+        if (myDirection === 'Horizontal' ||
+            myDirection === 'Diagonal') {
+
+            myPlayer.style.left =
+                parseInt(myPlayer.style.left) +
+                myHorizontalSpeed + 'px';
+        }
+
+        // Teacher's vertical movement
+        if (myDirection === 'Vertical' ||
+            myDirection === 'Diagonal') {
+
+            myPlayer.style.top =
+                parseInt(myPlayer.style.top) +
+                myVerticalSpeed + 'px';
+        }
+
+        myCheckHit();
+
+    }, 50);
+
+    myUpdateStatus();
+}
+
+
+// NEW: Stop automatic movement
+function myStopAuto() {
+
+    clearInterval(myTimer01);
+
+    myMode = 'Stopped';
+
+    myUpdateStatus();
+
+    if (!myHasWon) {
+
+        document.getElementById('myMessage')
+            .textContent = 'Movement paused.';
+    }
+}
+
+
+// NEW: Restart game
+function myRestart() {
+
+    clearInterval(myTimer01);
+    clearInterval(myClock);
+
+    myHorizontalSpeed = 10;
+    myVerticalSpeed = 6;
+
+    myBounces = 0;
+    myHasWon = false;
+    myGlobalX = 0;
+    myMode = 'Stopped';
+
+    document.getElementById('myImg01')
+        .style.left = '50px';
+
+    document.getElementById('myImg01')
+        .style.top = '190px';
+
+    document.getElementById('myBody')
+        .style.backgroundPosition = '0px 0px';
+
+    document.getElementById('myMessage')
+        .textContent =
+        'Select Auto Right, Auto Down or Auto Diagonal.';
+
+    myUpdateStatus();
+}
+
+</script>
+
+
+<!-- Teacher's background movement -->
+
+<input type="button"
+       value="Auto Background Left"
+       onclick="{
+           if (!myHasWon) {
+
+               clearInterval(myClock);
+
+               myClock = setInterval(function() {
+
+                   myGlobalX -= 5;
+
+                   document.getElementById('myBody')
+                       .style.backgroundPosition =
+                       myGlobalX + 'px 0px';
+
+               }, 100);
+           }
+       }">
+
+<input type="button"
+       value="Stop Background"
+       onclick="clearInterval(myClock)">
+
+<br><br>
+
+
+<!-- Teacher's original movement buttons -->
+
+<input type="button"
+       value="Auto Right"
+       onclick="myStartAuto('Horizontal')">
+
+<input type="button"
+       value="Auto Down"
+       onclick="myStartAuto('Vertical')">
+
+
+<!-- NEW: Diagonal movement -->
+
+<input type="button"
+       value="Auto Diagonal"
+       onclick="myStartAuto('Diagonal')">
+
+
+<!-- NEW: Stop and restart buttons -->
+
+<input type="button"
+       value="Stop Auto"
+       onclick="myStopAuto()">
+
+<input type="button"
+       value="Restart Game"
+       onclick="myRestart()">
+
+<br><br>
+
+<div style="max-width:100%; overflow-x:auto;">
+
+<div id="myGameArea">
+
+    <!-- Original: Player -->
+    <img id="myImg01"
+         src="myImage01.png"
+         title="Player"
+         alt="Player"
+         style="position:absolute;
+                width:100px;
+                height:80px;
+                left:50px;
+                top:190px;">
+
+
+    <!-- Original: Goal image -->
+    <img id="myImg02"
+         src="myImage01.png"
+         title="Goal"
+         alt="Goal"
+         style="position:absolute;
+                width:100px;
+                height:80px;
+                left:550px;
+                top:390px;
+                filter:hue-rotate(-90deg);">
+
+    <b style="position:absolute;
+              left:575px;
+              top:475px;">
+        GOAL
+    </b>
+
+</div>
+
+</div>
+
+</body>
+</html>
