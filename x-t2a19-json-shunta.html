@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Play a grid puzzle, then rewrite its rules by editing the level JSON. A Game Development assignment by Shunta.">
+  <meta name="theme-color" content="#101524">
+  <title>Signalbreak — X-19 JSON by Shunta</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --page: #101524;
+      --panel: #1b2337;
+      --outline: #36425b;
+      --text: #f2f5ff;
+      --muted: #abb8d0;
+      --lime: #dbfd7d;
+      --lavender: #bbc4ff;
+      --red: #ffb5a8;
+      --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: radial-gradient(ellipse at 12% 5%, #202a43, transparent 46%), var(--page); color: var(--text); }
+    button, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { opacity: .52; cursor: default; }
+    :focus-visible { outline: 3px solid var(--lavender); outline-offset: 3px; }
+    h1, h2, p { margin: 0; }
+    .shell { width: min(1236px, 100% - 64px); margin-inline: auto; }
+    .masthead { border-bottom: 1px solid var(--outline); }
+    .masthead .shell { min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand, .assignment, .panel-label { font: 700 .78rem var(--mono); letter-spacing: .075em; text-transform: uppercase; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark { display: inline-grid; place-items: center; width: 28px; height: 27px; background: var(--lime); color: var(--page); font-size: 1.17rem; line-height: 1; }
+    .assignment { color: var(--muted); text-align: right; }
+    main { padding-block: 36px 26px; }
+    .intro { display: grid; grid-template-columns: 1fr minmax(240px, 330px); align-items: end; gap: 18px 36px; margin-bottom: 27px; }
+    h1 { font-size: clamp(3rem, 6.3vw, 6.25rem); line-height: .92; letter-spacing: -.075em; font-weight: 850; }
+    h1::after { content: "."; color: var(--lime); }
+    .intro p { margin-top: 13px; font-size: clamp(1rem, 1.5vw, 1.19rem); color: var(--muted); }
+    .level-picker label { display: block; margin-bottom: 8px; }
+    .level-picker select { width: 100%; min-height: 44px; padding: 8px 36px 8px 12px; border: 1px solid #53617f; border-radius: 7px; background-color: #1b2337; color: var(--text); }
+    .panel-label { color: var(--lavender); }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1.46fr) minmax(0, 1fr); align-items: stretch; gap: 16px; }
+    .panel { min-width: 0; background: var(--panel); border: 1px solid var(--outline); border-radius: 12px; overflow: hidden; }
+    .panel-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; min-height: 53px; padding: 10px 16px; border-bottom: 1px solid var(--outline); }
+    .stats { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font: 650 .75rem var(--mono); color: var(--muted); }
+    .stats span { border: 1px solid #3a4863; border-radius: 4px; padding: 4px 7px; }
+    .stats strong { color: var(--lime); }
+    .arena { padding: 16px; background: #151d30; }
+    .mission { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap; margin-bottom: 11px; }
+    .mission h2 { font-size: 1.22rem; line-height: 1.15; overflow-wrap: anywhere; }
+    .mission p { color: var(--muted); font-size: .9rem; min-width: 0; overflow-wrap: anywhere; }
+    .board-wrap { position: relative; margin-inline: auto; max-width: 620px; }
+    .board { position: relative; display: grid; grid-template-columns: repeat(var(--columns, 10), minmax(0, 1fr)); gap: 2px; padding: 5px; background: #36496c; border: 1px solid #4c628c; border-radius: 7px; }
+    .tile { position: relative; display: grid; place-items: center; aspect-ratio: 1.47; min-width: 0; overflow: hidden; background: #172038; }
+    .tile.floor { background: radial-gradient(circle, #4d5c78 1px, transparent 1.25px) center / 12px 12px, #172038; }
+    .tile.wall { background: repeating-linear-gradient(135deg, #323e60 0 4px, #384769 4px 8px); box-shadow: inset 0 1px #51638a, inset 0 -2px #202940; }
+    .tile.packet::after { content: ""; width: 27%; min-width: 6px; aspect-ratio: 1; background: var(--lime); transform: rotate(45deg); box-shadow: 0 0 14px #d8fa7d8c, inset 0 0 0 1.5px #ffffff70; }
+    .tile.exit { background: repeating-linear-gradient(45deg, #283550 0 4px, #253149 4px 8px); color: var(--lavender); }
+    .tile.exit::after { content: ""; width: 45%; height: 62%; border: 2px dashed currentColor; border-radius: 4px; }
+    .tile.open { background: #2d473b; color: var(--lime); }
+    .tile.open::after { border-style: solid; box-shadow: 0 0 13px #ddfa6e57; }
+    .tile.player::before { z-index: 1; position: absolute; content: ""; width: 49%; height: 62%; background: var(--lavender); clip-path: polygon(50% 0, 100% 28%, 100% 72%, 50% 100%, 0 72%, 0 28%, 50% 0, 50% 28%, 22% 42%, 22% 58%, 50% 73%, 78% 58%, 78% 42%, 50% 28%); }
+    .tile.player { background: #3c4b73; box-shadow: inset 0 0 0 2px #8999ef; }
+    .tile.player.exit::after { display: none; }
+    .legend { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px 15px; color: var(--muted); font-size: .82rem; }
+    .legend span { white-space: nowrap; }
+    .legend i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; }
+    .legend .drone { background: var(--lavender); border-radius: 50%; }
+    .legend .packet { background: var(--lime); transform: rotate(45deg) scale(.8); }
+    .legend .exit { border: 1px dashed var(--lavender); border-radius: 2px; }
+    .legend .wall { background: repeating-linear-gradient(135deg, #3a4b73 0 2px, #7586b7 2px 4px); }
+
+    .game-footer { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 12px 16px; }
+    .game-feedback { color: var(--muted); font-size: .89rem; min-height: 2.6em; }
+    .game-feedback strong { color: var(--text); }
+    .controls { display: flex; gap: 9px; align-items: end; flex-wrap: wrap; justify-content: end; }
+    .pad { display: grid; grid-template-columns: repeat(3, 37px); gap: 3px; }
+    .pad [data-direction="up"] { grid-column: 2; }
+    .pad [data-direction="left"] { grid-column: 1; }
+    .button { min-height: 39px; border: 1px solid #53617f; border-radius: 6px; padding: 7px 11px; background: #26314a; color: var(--text); font-weight: 680; font-size: .88rem; touch-action: manipulation; }
+    .button:hover:enabled { background: #334362; border-color: #8499ca; }
+    .button:active:enabled { transform: translateY(1px); }
+    .button.primary { background: var(--lime); border-color: var(--lime); color: #172015; }
+    .button.primary:hover:enabled { background: #ecffaa; }
+    .pad .button { min-height: 32px; padding: 2px; font-size: 1rem; }
+    .won { position: absolute; inset: 1px; display: grid; place-items: center; padding: 12px; background: #11192cdb; border-radius: 7px; }
+    .won[hidden] { display: none; }
+    .won-card { width: min(100%, 310px); border: 1px solid #5f7551; padding: 14px; background: #1b2930; text-align: center; border-radius: 8px; }
+    .won-card strong { display: block; color: var(--lime); font-size: 1.3rem; }
+    .won-card p { color: var(--muted); font-size: .85rem; margin: 3px 0 10px; }
+    .won-card .button + .button { margin-left: 4px; }
+
+    .editor { display: flex; flex-direction: column; }
+    .document-name { color: var(--muted); font: .78rem var(--mono); }
+    .editor-content { padding: 14px 15px 15px; flex: 1; display: flex; flex-direction: column; }
+    .editor-help { color: var(--muted); font-size: .89rem; margin-bottom: 10px; }
+    .editor-help code { color: var(--lime); }
+    .code { flex: 1; width: 100%; min-height: 250px; resize: vertical; background: #111929; color: #e3eaff; border: 1px solid #485a7d; border-radius: 6px; padding: 12px 13px; font: .88rem/1.52 var(--mono); tab-size: 2; }
+    .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .source-status { display: flex; align-items: start; gap: 8px; margin-top: 12px; min-height: 2.6em; font-size: .88rem; line-height: 1.33; overflow-wrap: anywhere; color: var(--muted); }
+    .source-status b { flex: 0 0 8px; height: 8px; margin-top: .34em; border-radius: 50%; background: currentColor; }
+    .source-status[data-kind="ready"] { color: var(--lime); }
+    .source-status[data-kind="error"] { color: var(--red); }
+    .key { margin-top: auto; padding-top: 8px; display: flex; flex-wrap: wrap; gap: 6px 12px; color: var(--muted); font-size: .8rem; }
+    .key code { color: var(--text); font-family: var(--mono); }
+
+    .guide { margin-top: 14px; border: 1px solid var(--outline); border-radius: 8px; background: #171f32; }
+    .guide summary { padding: 13px 16px; cursor: pointer; font-size: .94rem; font-weight: 650; }
+    .guide[open] summary { border-bottom: 1px solid var(--outline); }
+    .guide-text { padding: 14px 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 24px; color: var(--muted); font-size: .92rem; line-height: 1.5; }
+    .guide-text strong { display: block; color: var(--text); margin-bottom: 3px; }
+    .guide-text code { color: var(--lavender); }
+    .original { margin-top: 15px; font-size: .88rem; }
+    .original a { color: var(--lavender); text-underline-offset: .2em; }
+
+    @media (min-width: 841px) and (max-height: 780px) {
+      main { padding-top: 23px; }
+      .intro { margin-bottom: 19px; }
+      h1 { font-size: clamp(3rem, 5.5vw, 5.35rem); }
+      .tile { aspect-ratio: 1.62; }
+    }
+    @media (max-width: 840px) {
+      .shell { width: min(640px, 100% - 36px); }
+      main { padding-top: 26px; }
+      .workspace, .intro { grid-template-columns: minmax(0, 1fr); gap: 13px; }
+      .intro { margin-bottom: 16px; }
+      .level-picker { max-width: 330px; }
+      .pad { grid-template-columns: repeat(3, 44px); }
+      .pad .button { min-height: 44px; }
+      .guide-text { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 450px) {
+      .shell { width: calc(100% - 22px); }
+      .masthead .shell { min-height: 50px; }
+      .brand, .assignment { font-size: .69rem; }
+      .brand-mark { width: 23px; height: 22px; }
+      .intro p { margin-top: 8px; }
+      .game-footer, .panel-header { padding-inline: 11px; }
+      .arena, .editor-content { padding: 11px; }
+      .tile { aspect-ratio: 1.17; }
+      .game-footer { grid-template-columns: 1fr; gap: 5px; }
+      .game-feedback { min-height: 1.3em; }
+      .controls { justify-content: space-between; }
+      .code { font-size: 1rem; min-height: 290px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">↯</span> Signalbreak</div>
+      <p class="assignment">X-19 JSON · Shunta</p>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="intro">
+      <div>
+        <h1>Signalbreak</h1>
+        <p>Collect the packets. Reach the exit. Rewrite the route with JSON.</p>
+      </div>
+      <div class="level-picker">
+        <label class="panel-label" for="level-picker">Load a mission</label>
+        <select id="level-picker">
+          <option value="docking">01 / Docking Bay</option>
+          <option value="relay">02 / Split Relay</option>
+          <option value="archive">03 / Cold Archive</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <section class="panel" aria-labelledby="mission-heading">
+        <div class="panel-header">
+          <span class="panel-label">Mission board</span>
+          <div class="stats"><span>Packets <strong id="packets">–</strong></span><span>Moves <strong id="moves">0</strong></span></div>
+        </div>
+        <div class="arena">
+          <div class="mission">
+            <h2 id="mission-heading">Loading mission…</h2>
+            <p id="mission-brief"></p>
+          </div>
+          <div class="board-wrap">
+            <div class="board" id="board" role="img" aria-label="Mission map loading"></div>
+            <div class="won" id="won" hidden>
+              <div class="won-card">
+                <strong>Signal restored</strong>
+                <p id="won-summary"></p>
+                <button type="button" class="button" id="replay">Replay</button>
+                <button type="button" class="button primary" id="next">Next mission →</button>
+              </div>
+            </div>
+          </div>
+          <div class="legend" aria-label="Map legend">
+            <span><i class="drone"></i>Drone</span><span><i class="packet"></i>Packet</span><span><i class="exit"></i>Exit</span><span><i class="wall"></i>Wall</span>
+          </div>
+        </div>
+        <div class="game-footer">
+          <p class="game-feedback" id="game-status" role="status">Use <strong>WASD</strong>, <strong>arrow keys</strong>, or the direction buttons.</p>
+          <div class="controls">
+            <button type="button" class="button" id="restart">Restart</button>
+            <div class="pad" role="group" aria-label="Move drone">
+              <button type="button" class="button" data-direction="up" aria-label="Move up">↑</button>
+              <button type="button" class="button" data-direction="left" aria-label="Move left">←</button>
+              <button type="button" class="button" data-direction="down" aria-label="Move down">↓</button>
+              <button type="button" class="button" data-direction="right" aria-label="Move right">→</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel editor" aria-labelledby="editor-heading">
+        <div class="panel-header">
+          <h2 class="panel-label" id="editor-heading">Level JSON</h2>
+          <span class="document-name">mission.json</span>
+        </div>
+        <div class="editor-content">
+          <p class="editor-help" id="editor-help">Change the <code>title</code> or turn a <code>.</code> into a <code>P</code>, then apply your JSON to play.</p>
+          <textarea id="source" class="code" aria-labelledby="editor-heading" aria-describedby="editor-help" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off"></textarea>
+          <div class="actions">
+            <button type="button" class="button primary" id="apply">Apply JSON</button>
+            <button type="button" class="button" id="format">Format</button>
+            <button type="button" class="button" id="copy">Copy JSON</button>
+          </div>
+          <div class="source-status" id="source-status" role="status"><b aria-hidden="true"></b><span id="source-message">Loading mission JSON…</span></div>
+          <div class="key" aria-label="JSON tile key"><span><code>.</code> Floor</span><span><code>#</code> Wall</span><span><code>S</code> Start</span><span><code>P</code> Packet</span><span><code>E</code> Exit</span></div>
+        </div>
+      </section>
+    </div>
+
+    <details class="guide">
+      <summary>How the JSON works</summary>
+      <div class="guide-text">
+        <p><strong>Load a mission</strong><code>fetch()</code> reads the built-in JSON, and <code>response.json()</code> turns the response into a JavaScript object. The three missions are bundled in this page.</p>
+        <p><strong>Apply an edit</strong><code>JSON.parse()</code> reads your text. The game checks the map before starting a new run. Use 5–12 equal-length rows, 7–16 tiles wide, with one start, one exit, and 1–12 packets inside a solid wall.</p>
+        <p><strong>Share a layout</strong><code>JSON.stringify()</code> turns the object into text again. Format adds indentation. Copy JSON saves the text to your clipboard so you can paste it back into the editor later.</p>
+      </div>
+    </details>
+    <p class="original"><a href="t2a19-json-shunta.html">Original T2A19 JSON assignment</a></p>
+  </main>
+
+  <script type="application/json" id="mission-docking">
+    {"title":"Docking Bay","brief":"Collect both packets and bring the exit online.","map":["##########","#S.P.....#","#.###.##.#","#.....#..#","#.###P#..#","#......E.#","##########"]}
+  </script>
+  <script type="application/json" id="mission-relay">
+    {"title":"Split Relay","brief":"Take the upper bridge or the lower passage to reach all three packets.","map":["############","#S...#.....#","#.#..P.##..#","#.#.##.....#","#...#..#P..#","#.P.#..#..E#","#..........#","############"]}
+  </script>
+  <script type="application/json" id="mission-archive">
+    {"title":"Cold Archive","brief":"Recover four packets across the archive. Look for a way around the central wall.","map":["#############","#S...#...P..#","#.##.#.#.##.#","#..P....#...#","##.###..#.#.#","#....#....#.#","#.##.#.##...#","#P...#...PE.#","#############"]}
+  </script>
+  <script>
+    'use strict';
+
+    const element = id => document.getElementById(id);
+    const picker = element('level-picker');
+    const editor = element('source');
+    const board = element('board');
+    const gameStatus = element('game-status');
+    const win = element('won');
+    const next = element('next');
+    const moveButtons = document.querySelectorAll('[data-direction]');
+    const presets = Array.from(picker.options, option => option.value);
+    const directions = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+    const keys = new Map([
+      ['w', 'up'], ['arrowup', 'up'], ['s', 'down'], ['arrowdown', 'down'],
+      ['a', 'left'], ['arrowleft', 'left'], ['d', 'right'], ['arrowright', 'right']
+    ]);
+
+    let run;
+    let selectedPreset;
+    let loadRequest = 0;
+    let tiles = [];
+
+    async function fetchData(url) {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`Mission request failed (${response.status}).`);
+      return await response.json();
+    }
+
+    function readJSON(text) {
+      try {
+        return JSON.parse(text);
+      } catch (error) {
+        throw new Error(`Invalid JSON. ${error.message}`);
+      }
+    }
+
+    function validateLevel(source) {
+      if (!source || typeof source !== 'object' || Array.isArray(source)) {
+        throw new Error('Start with a JSON object enclosed in { and }.');
+      }
+      const extraKey = Object.keys(source).find(key => !['title', 'brief', 'map'].includes(key));
+      if (extraKey !== undefined) {
+        throw new Error(`Unknown field ${JSON.stringify(extraKey)}. Use title, brief, and map.`);
+      }
+      const { title, brief, map } = source;
+      if (typeof title !== 'string' || !title.trim() || title.length > 42) {
+        throw new Error('Give "title" a name between 1 and 42 characters.');
+      }
+      if (typeof brief !== 'string' || !brief.trim() || brief.length > 110) {
+        throw new Error('Give "brief" a message between 1 and 110 characters.');
+      }
+      if (!Array.isArray(map) || map.length < 5 || map.length > 12) {
+        throw new Error('Give "map" an array of 5 to 12 quoted rows.');
+      }
+      const height = map.length;
+      const width = typeof map[0] === 'string' ? map[0].length : 0;
+      if (width < 7 || width > 16) {
+        throw new Error('The first map row must be a string of 7 to 16 tiles.');
+      }
+      const starts = [];
+      const exits = [];
+      const packets = [];
+      for (let y = 0; y < height; y++) {
+        const row = map[y];
+        if (typeof row !== 'string' || row.length !== width) {
+          throw new Error(`Row ${y + 1} must be a quoted string of ${width} tiles.`);
+        }
+        for (let x = 0; x < width; x++) {
+          const tile = row[x];
+          const position = `Row ${y + 1}, column ${x + 1}`;
+          if (!'.#SEP'.includes(tile)) {
+            throw new Error(`${position} contains ${JSON.stringify(tile)}. Use only ., #, S, E, and P.`);
+          }
+          const isEdge = x === 0 || x === width - 1 || y === 0 || y === height - 1;
+          if (isEdge && tile !== '#') throw new Error(`${position} must be # to close the outer wall.`);
+          if (tile === 'S') starts.push({ x, y });
+          if (tile === 'E') exits.push({ x, y });
+          if (tile === 'P') packets.push({ x, y });
+        }
+      }
+      if (starts.length !== 1) throw new Error('Place exactly one S for the start.');
+      if (exits.length !== 1) throw new Error('Place exactly one E for the exit.');
+      if (packets.length < 1 || packets.length > 12) throw new Error('Place between 1 and 12 P tiles for the data packets.');
+
+      const [start] = starts;
+      const reachable = new Set([start.y * width + start.x]);
+      const queue = [start];
+      const offsets = Object.values(directions);
+      let exitHasPath = false;
+      for (let index = 0; index < queue.length; index++) {
+        for (const [dx, dy] of offsets) {
+          const x = queue[index].x + dx;
+          const y = queue[index].y + dy;
+          const tile = map[y][x]; // The solid outer wall keeps neighbors on the map.
+          const cell = y * width + x;
+          if (tile === 'E') exitHasPath = true;
+          if (tile === '#' || tile === 'E' || reachable.has(cell)) continue;
+          reachable.add(cell);
+          queue.push({ x, y });
+        }
+      }
+      const blocked = packets.find(({ x, y }) => !reachable.has(y * width + x));
+      if (blocked) {
+        throw new Error(`The packet at row ${blocked.y + 1}, column ${blocked.x + 1} needs a path from S without crossing the locked exit.`);
+      }
+      if (!exitHasPath) throw new Error('The exit needs a path from S.');
+      return { source, width, height, start, packets };
+    }
+
+    function showSource(kind, message) {
+      element('source-status').dataset.kind = kind;
+      element('source-message').textContent = message;
+      editor.setAttribute('aria-invalid', String(kind === 'error'));
+    }
+
+    function startRun(level) {
+      const { source, width, height, start, packets } = level;
+      run = {
+        level, x: start.x, y: start.y, moves: 0, cleared: false,
+        remaining: new Set(packets.map(({ x, y }) => y * width + x))
+      };
+      element('mission-heading').textContent = source.title;
+      element('mission-brief').textContent = source.brief;
+      board.style.setProperty('--columns', width);
+      tiles = Array.from({ length: width * height }, () => document.createElement('span'));
+      board.replaceChildren(...tiles);
+      gameStatus.textContent = 'Move with WASD, arrow keys, or the direction buttons.';
+      paintRun();
+    }
+
+    function paintRun() {
+      const { level, x, y, moves, remaining, cleared } = run;
+      const { width, height, source, packets } = level;
+      const playerIndex = y * width + x;
+      for (let index = 0; index < tiles.length; index++) {
+        const symbol = source.map[Math.floor(index / width)][index % width];
+        const tile = tiles[index];
+        const terrain = symbol === '#' ? 'wall' : 'floor';
+        tile.className = `tile ${terrain}`;
+        if (remaining.has(index)) tile.classList.add('packet');
+        if (symbol === 'E') {
+          tile.classList.add('exit');
+          tile.classList.toggle('open', remaining.size === 0);
+        }
+        if (index === playerIndex) tile.classList.add('player');
+      }
+      element('packets').textContent = `${packets.length - remaining.size}/${packets.length}`;
+      element('moves').textContent = moves;
+      board.setAttribute('aria-label', `${width} by ${height} mission map. Drone at row ${y + 1}, column ${x + 1}. ${remaining.size} packets left.`);
+      win.hidden = !cleared;
+      for (const button of moveButtons) button.disabled = cleared;
+      if (cleared) {
+        const packetLabel = packets.length === 1 ? '1 packet' : `All ${packets.length} packets`;
+        element('won-summary').textContent = `${packetLabel} in ${moves} moves.`;
+        next.hidden = presets.indexOf(selectedPreset) >= presets.length - 1;
+      }
+    }
+
+    function move(direction) {
+      if (!run || run.cleared) return;
+      const [dx, dy] = directions[direction];
+      const x = run.x + dx;
+      const y = run.y + dy;
+      const tile = run.level.source.map[y][x];
+      if (tile === '#') {
+        gameStatus.textContent = 'Wall ahead. Find another route.';
+        return;
+      }
+      if (tile === 'E' && run.remaining.size) {
+        gameStatus.textContent = 'Exit locked. Collect every packet first.';
+        return;
+      }
+
+      run.x = x;
+      run.y = y;
+      run.moves++;
+      const collected = run.remaining.delete(y * run.level.width + x);
+      run.cleared = tile === 'E';
+      if (run.cleared) gameStatus.textContent = `Mission cleared in ${run.moves} moves.`;
+      else if (!run.remaining.size) gameStatus.textContent = 'Exit unlocked. Head for the green gate.';
+      else if (collected) gameStatus.textContent = `Packet collected. ${run.remaining.size} left.`;
+      else gameStatus.textContent = 'Collect all the packets to unlock the exit.';
+      paintRun();
+    }
+
+    async function loadMission(id) {
+      const request = ++loadRequest;
+      const mission = element(`mission-${id}`);
+      showSource('pending', 'Fetching mission JSON…');
+      try {
+        const url = `data:application/json;charset=utf-8,${encodeURIComponent(mission.textContent.trim())}`;
+        const source = await fetchData(url);
+        if (request !== loadRequest) return;
+        const level = validateLevel(source);
+        selectedPreset = id;
+        picker.value = id;
+        editor.value = JSON.stringify(source, null, 2);
+        startRun(level);
+        showSource('ready', `Mission loaded · ${level.width} × ${level.height} tiles`);
+      } catch (error) {
+        if (request !== loadRequest) return;
+        if (selectedPreset) picker.value = selectedPreset;
+        showSource('error', `Could not load the mission. ${error.message}`);
+      }
+    }
+
+    function applyEdit() {
+      try {
+        const level = validateLevel(readJSON(editor.value));
+        ++loadRequest;
+        picker.value = selectedPreset;
+        startRun(level);
+        showSource('ready', `JSON applied · ${level.width} × ${level.height} tiles · ${level.packets.length} ${level.packets.length === 1 ? 'packet' : 'packets'}`);
+      } catch (error) {
+        showSource('error', error.message);
+      }
+    }
+
+    function formatEdit() {
+      try {
+        editor.value = JSON.stringify(readJSON(editor.value), null, 2);
+        showSource('pending', 'JSON formatted. Apply it to start a new run.');
+      } catch (error) {
+        showSource('error', error.message);
+      }
+    }
+
+    async function copyEdit() {
+      // Use the clipboard API when available, including on GitHub Pages.
+      try {
+        await navigator.clipboard.writeText(editor.value);
+        showSource('ready', 'Editor text copied to your clipboard.');
+      } catch {
+        editor.focus();
+        editor.select();
+        showSource('pending', 'Text selected. Use your device’s Copy command.');
+      }
+    }
+
+    document.addEventListener('keydown', event => {
+      if (event.target.closest?.('input, textarea, select, [contenteditable]') || event.ctrlKey || event.metaKey || event.altKey) return;
+      const direction = keys.get(event.key.toLowerCase());
+      if (!direction || !run || run.cleared) return;
+      event.preventDefault();
+      move(direction);
+    });
+    for (const button of moveButtons) button.addEventListener('click', () => move(button.dataset.direction));
+    element('restart').addEventListener('click', () => { if (run) startRun(run.level); });
+    element('replay').addEventListener('click', () => {
+      startRun(run.level);
+      element('restart').focus();
+    });
+    next.addEventListener('click', () => {
+      loadMission(presets[presets.indexOf(selectedPreset) + 1]);
+      picker.focus();
+    });
+    picker.addEventListener('change', () => loadMission(picker.value));
+    editor.addEventListener('input', () => showSource('pending', 'Draft edited. Apply JSON to update the board.'));
+    element('apply').addEventListener('click', applyEdit);
+    element('format').addEventListener('click', formatEdit);
+    element('copy').addEventListener('click', copyEdit);
+    loadMission(picker.value);
+  </script>
+</body>
+</html>
