@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#121417">
+  <meta name="description" content="Restore a fictional relay network by decoding three dispatches. An interactive Spy assignment by Shunta.">
+  <title>Night Relay — X-21 Spy by Shunta</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --paper: #121417;
+      --panel: #1c1f24;
+      --recess: #15181c;
+      --rule: #3b4048;
+      --text: #f5f0e6;
+      --muted: #bdbdb6;
+      --amber: #ffd479;
+      --green: #bde7c8;
+      --error: #ffb3a6;
+      --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: radial-gradient(ellipse at 92% 0%, #303026 0%, transparent 47%), var(--paper); color: var(--text); }
+    h1, h2, h3, p, ol, fieldset { margin: 0; }
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; touch-action: manipulation; }
+    button:disabled { cursor: default; opacity: .52; }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+    .shell { width: min(1220px, 100% - 54px); margin-inline: auto; }
+    .masthead { border-bottom: 1px solid var(--rule); }
+    .masthead .shell { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 57px; }
+    .mark { display: flex; align-items: center; gap: 10px; color: var(--text); }
+    .mark-icon { display: flex; align-items: end; justify-content: center; gap: 2px; padding: 5px; width: 26px; height: 25px; border: 1px solid #9f8050; color: var(--amber); }
+    .mark-icon i { width: 3px; height: 6px; background: currentColor; }
+    .mark-icon i:nth-child(2) { height: 9px; }
+    .mark-icon i:nth-child(3) { height: 13px; }
+    .label { font: 700 .79rem var(--mono); letter-spacing: .07em; text-transform: uppercase; }
+    .credit { color: var(--muted); text-align: right; }
+    main { padding-block: 25px 30px; }
+    .intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, 250px); align-items: end; gap: 16px; margin-bottom: 20px; }
+    h1 { font-size: clamp(3.2rem, 7vw, 6.4rem); font-weight: 860; line-height: .92; letter-spacing: -.085em; }
+    .intro > div > p { margin-top: 12px; color: var(--muted); font-size: clamp(1rem, 1.8vw, 1.16rem); }
+    .progress { min-width: 0; border: 1px solid #53524a; border-radius: 6px; padding: 12px 14px; background: #201f1c; }
+    .signal-track { list-style: none; display: flex; gap: 4px; margin: 0 0 8px; padding: 0; }
+    .signal-track li { flex: 1; min-width: 0; height: 8px; border-radius: 1px; border: 1px solid #5a5550; background: #353330; }
+    .signal-track li.online { border-color: var(--green); background: var(--green); box-shadow: 0 0 9px #a4e6b349; }
+    #progress-text { color: var(--muted); font: .85rem var(--mono); }
+    .work-area { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 14px; align-items: stretch; }
+    .pane { min-width: 0; border: 1px solid var(--rule); border-radius: 9px; background: var(--panel); overflow: hidden; }
+    .pane-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; min-height: 47px; padding: 10px 16px; border-bottom: 1px solid var(--rule); }
+    .pane-header h2 { color: var(--amber); }
+    .sub-label { color: var(--muted); font: .8rem var(--mono); }
+    .pane-body { padding: 15px 16px 16px; }
+    .mission-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 14px; }
+    .mission-button { min-width: 0; min-height: 47px; display: flex; align-items: center; justify-content: start; gap: 7px; padding: 6px 8px; border: 1px solid var(--rule); border-radius: 5px; background: var(--recess); color: var(--text); text-align: left; font-size: .79rem; line-height: 1.15; }
+    .mission-button:hover { border-color: var(--amber); }
+    .mission-button[aria-pressed="true"] { border-color: var(--amber); background: #332b1e; }
+    .mission-index { color: var(--amber); font: .76rem var(--mono); }
+    .mission-index.solved { color: var(--green); }
+    .dispatch { position: relative; overflow: hidden; isolation: isolate; min-height: 165px; padding: 15px; border: 1px solid #76623d; border-radius: 6px; background: #242218; }
+    .dispatch::before { content: ""; position: absolute; z-index: -1; inset: 0; background: repeating-radial-gradient(circle at 92% 28%, transparent 0 13px, #d1b06b28 14px 14.5px, transparent 15px 24px); mask-image: linear-gradient(90deg, transparent 48%, #000 85%); }
+    .dispatch h3 { font-size: clamp(1.25rem, 2vw, 1.56rem); line-height: 1.08; }
+    .brief { max-width: 36ch; margin-top: 7px; color: #d4cdbf; font-size: .9rem; }
+    .intercept { margin-top: 15px; color: #d5b87f; }
+    #ciphertext { margin-top: 5px; color: var(--amber); font: 750 clamp(1.07rem, 2.1vw, 1.48rem)/1.35 var(--mono); letter-spacing: .05em; overflow-wrap: anywhere; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .mission-actions { margin-top: 10px; }
+    .btn { min-height: 40px; padding: 7px 12px; border: 1px solid #5a616b; border-radius: 5px; background: #2a2e35; color: var(--text); font-size: .88rem; font-weight: 680; }
+    .btn:hover:enabled { border-color: #c2a162; background: #36353a; }
+    .btn.primary { border-color: var(--amber); background: var(--amber); color: #221b12; }
+    .btn.primary:hover:enabled { background: #ffe3a2; }
+    .hint-box { margin-top: 9px; padding: 7px 10px; border-left: 2px solid #a98a4f; background: #28251e; color: #f2dfb7; font-size: .86rem; }
+    .hint-box p + p { margin-top: 4px; }
+    .answer-form { margin-top: 14px; }
+    label { display: block; color: var(--muted); font-size: .85rem; font-weight: 640; }
+    .answer-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; margin-top: 5px; }
+    .field { width: 100%; min-height: 40px; min-width: 0; padding: 7px 9px; border: 1px solid #5b626c; border-radius: 5px; background: var(--recess); color: var(--text); }
+    input::placeholder, textarea::placeholder { color: #a5a7aa; opacity: 1; }
+    .feedback { color: var(--muted); min-height: 1.3em; margin-top: 8px; font-size: .86rem; line-height: 1.4; }
+    .feedback[data-kind="error"] { color: var(--error); }
+    .feedback[data-kind="success"] { color: var(--green); }
+    #next-mission { margin-top: 8px; }
+
+    .bench-controls { border: 0; padding: 0; min-inline-size: 0; display: grid; grid-template-columns: minmax(128px, 1.3fr) minmax(93px, .9fr) minmax(93px, 1fr); gap: 8px; }
+    .bench-controls .field, .phase .field { margin-top: 4px; }
+    .text-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+    .text-panels textarea { display: block; min-height: 114px; resize: vertical; margin-top: 4px; font: .99rem/1.45 var(--mono); }
+    #result { color: var(--green); }
+    .bench-actions { min-height: 37px; margin-top: 7px; justify-content: space-between; }
+    .bench-actions .btn { min-height: 36px; }
+    #bench-status { margin-top: 0; }
+    .map-box { margin-top: 13px; border-top: 1px solid var(--rule); padding-top: 12px; }
+    .map-top { display: flex; align-items: end; justify-content: space-between; gap: 6px 12px; margin-bottom: 6px; flex-wrap: wrap; }
+    .map-top h3 { font-size: .91rem; }
+    .phase { display: flex; align-items: center; gap: 8px; }
+    .phase .field { width: auto; min-height: 34px; padding-block: 3px; margin: 0; font-family: var(--mono); }
+    .alphabet { display: grid; grid-template-columns: auto 1fr; gap: 3px 7px; align-items: center; padding: 7px 8px; border: 1px solid var(--rule); border-radius: 5px; background: var(--recess); }
+    .alphabet-label { color: var(--muted); font-size: .75rem; }
+    .letters { width: 100%; display: grid; grid-template-columns: repeat(26, minmax(0, 1fr)); text-align: center; font: 650 clamp(.58rem, 1.05vw, .83rem)/1.7 var(--mono); }
+    #map-output { color: var(--amber); border-top: 1px solid #474639; }
+    .footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: start; margin-top: 13px; }
+    .footer a { color: var(--amber); text-underline-offset: .2em; font-size: .9rem; padding-block: 7px; }
+    .manual { flex: 1 1 500px; border: 1px solid var(--rule); border-radius: 6px; background: var(--panel); }
+    .manual summary { cursor: pointer; padding: 8px 12px; font-weight: 670; font-size: .91rem; }
+    .manual-body { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; border-top: 1px solid var(--rule); padding: 10px 12px; color: var(--muted); font-size: .88rem; line-height: 1.5; }
+    .manual-body strong { display: block; color: var(--text); }
+    @media (max-width: 850px) {
+      .shell { width: min(620px, 100% - 32px); }
+      .work-area { grid-template-columns: minmax(0, 1fr); }
+      h1 { font-size: clamp(3rem, 10vw, 5.15rem); }
+      .intro { grid-template-columns: minmax(0, 1fr) minmax(170px, 210px); }
+      .letters { font-size: clamp(.6rem, 1.48vw, .83rem); }
+    }
+    @media (max-width: 520px) {
+      .shell { width: calc(100% - 24px); }
+      .masthead .shell { min-height: 48px; }
+      .masthead .label { font-size: .68rem; }
+      main { padding-top: 18px; }
+      .intro { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-bottom: 13px; }
+      .intro > div > p { margin-top: 8px; }
+      .progress { padding: 7px 10px; }
+      .signal-track { margin-bottom: 5px; }
+      .pane-header, .pane-body { padding-inline: 11px; }
+      .mission-button { font-size: .74rem; gap: 4px; padding-inline: 5px; }
+      .btn, .field { min-height: 44px; }
+      .bench-controls { grid-template-columns: minmax(106px, 1.25fr) minmax(83px, .9fr) minmax(74px, 1fr); gap: 5px; }
+      .bench-controls select { padding-inline: 4px; }
+      .text-panels { grid-template-columns: 1fr; }
+      .text-panels textarea { min-height: 80px; font-size: 1rem; }
+      .manual-body { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell">
+      <div class="mark label"><span class="mark-icon" aria-hidden="true"><i></i><i></i><i></i></span> Night Relay</div>
+      <p class="credit label">X-21 Spy · Shunta</p>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="intro">
+      <div>
+        <h1>Night Relay</h1>
+        <p>Decode three dispatches to bring the relay network back online.</p>
+      </div>
+      <section class="progress" aria-label="Mission progress">
+        <ol class="signal-track" aria-hidden="true"><li></li><li></li><li></li></ol>
+        <p id="progress-text" role="status">0 / 3 relays restored</p>
+      </section>
+    </div>
+
+    <div class="work-area">
+      <section class="pane" aria-labelledby="missions-heading">
+        <header class="pane-header">
+          <h2 class="label" id="missions-heading">Missions</h2>
+          <span class="sub-label" id="mission-cipher"></span>
+        </header>
+        <div class="pane-body">
+          <nav class="mission-nav" id="mission-nav" aria-label="Choose a mission"></nav>
+          <div class="dispatch">
+            <h3 id="mission-title"></h3>
+            <p class="brief" id="mission-brief"></p>
+            <div class="intercept label">Intercepted dispatch</div>
+            <p id="ciphertext"></p>
+          </div>
+          <div class="row mission-actions">
+            <button class="btn" type="button" id="load-dispatch">Load into workbench →</button>
+            <button class="btn" type="button" id="show-hint" aria-controls="hint-box">Reveal hint</button>
+          </div>
+          <div class="hint-box" id="hint-box" aria-live="polite" hidden></div>
+          <form id="answer-form" class="answer-form">
+            <label for="answer">Decoded dispatch</label>
+            <div class="answer-row">
+              <input class="field" id="answer" placeholder="Enter the decoded message" maxlength="100" autocomplete="off" spellcheck="false" required>
+              <button class="btn primary" type="submit">Check code</button>
+            </div>
+          </form>
+          <p class="feedback" role="status" id="mission-status"></p>
+          <button class="btn primary" type="button" id="next-mission" hidden>Next mission →</button>
+        </div>
+      </section>
+
+      <section class="pane" aria-labelledby="bench-heading" id="workbench">
+        <header class="pane-header"><h2 class="label" id="bench-heading" tabindex="-1">Cipher workbench</h2></header>
+        <div class="pane-body">
+          <fieldset class="bench-controls" aria-label="Cipher settings">
+            <label for="method">Cipher
+              <select class="field" id="method">
+                <option value="shift">Caesar shift</option>
+                <option value="atbash">Atbash</option>
+                <option value="keyword">Keyword</option>
+              </select>
+            </label>
+            <label for="direction">Operation
+              <select class="field" id="direction">
+                <option value="decode">Decode</option>
+                <option value="encode">Encode</option>
+              </select>
+            </label>
+            <label for="shift" id="shift-field">Shift
+              <input class="field" id="shift" type="number" min="1" max="25" step="1" value="1" inputmode="numeric">
+            </label>
+            <label for="keyword" id="keyword-field" hidden>Keyword
+              <input class="field" id="keyword" maxlength="16" placeholder="A–Z" autocomplete="off" autocapitalize="characters" spellcheck="false">
+            </label>
+          </fieldset>
+          <div class="text-panels">
+            <label for="message">Input message<textarea class="field" id="message" maxlength="2000" placeholder="Type or load a message" spellcheck="false"></textarea></label>
+            <label for="result">Result<textarea class="field" id="result" rows="4" placeholder="Result appears here" readonly spellcheck="false"></textarea></label>
+          </div>
+          <div class="row bench-actions">
+            <p class="feedback" role="status" id="bench-status"></p>
+            <div class="row">
+              <button class="btn" type="button" id="copy-result" disabled>Copy result</button>
+              <button class="btn primary" type="button" id="use-result" hidden>Use in answer</button>
+            </div>
+          </div>
+          <div class="map-box">
+            <div class="map-top">
+              <h3>Alphabet map</h3>
+              <label for="phase" class="phase" id="phase-field" hidden>Keyword step <select class="field" id="phase"></select></label>
+            </div>
+            <div class="alphabet" id="alphabet" aria-label="Letter-by-letter substitution">
+              <span class="alphabet-label">In</span><div class="letters" id="map-input"></div>
+              <span class="alphabet-label">Out</span><div class="letters" id="map-output"></div>
+            </div>
+            <p class="feedback" id="map-note"></p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="footer">
+      <details class="manual">
+        <summary>How the ciphers work</summary>
+        <div class="manual-body">
+          <p><strong>Caesar shift</strong>Move each letter by a fixed number of places. With a shift of 1, Z becomes A when you encode. Decode by moving the other way.</p>
+          <p><strong>Atbash</strong>Pair the alphabet with its reverse. A becomes Z, B becomes Y, and the same swap decodes the message.</p>
+          <p><strong>Keyword</strong>Repeat a key over the letters. A is a shift of 0, B is 1, and so on. Skip spaces and punctuation when stepping through the key.</p>
+        </div>
+      </details>
+      <a href="t2a21-spy-by-shunta.html">Original T2A21 Spy assignment</a>
+    </footer>
+  </main>
+  <script>
+    'use strict';
+
+    const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const missions = [
+      {
+        title: 'North Beacon', method: 'shift', cipher: 'Caesar shift · +1',
+        brief: 'The night relay went dark. Recover the beacon crew’s first instruction.',
+        dispatch: 'XBLF OPSUI CFBDPO', answer: 'WAKE NORTH BEACON',
+        hints: [
+          'The crew moved each letter one place forward to encode its message.',
+          'Use Decode with a shift of 1. Each letter moves one place backward, so X becomes W and A wraps to Z.'
+        ]
+      },
+      {
+        title: 'Mirror Dish', method: 'atbash', cipher: 'Atbash · mirrored alphabet',
+        brief: 'Turn the second station back on by decoding the dish crew’s instruction.',
+        dispatch: 'ZORTM NRIILI WRHS', answer: 'ALIGN MIRROR DISH',
+        hints: [
+          'Pair the alphabet with its reflection. A pairs with Z, B with Y.',
+          'The first four letters ZORT become ALIG. Use Atbash to apply the same mirror to the rest.'
+        ]
+      },
+      {
+        title: 'Final Link', method: 'keyword', cipher: 'Keyword · repeating shift',
+        brief: 'Read the final dispatch to reconnect the whole relay network.',
+        dispatch: 'ZEYY WWZ PZKACG', answer: 'LINK ALL TOWERS',
+        hints: [
+          'Take the first letter of each word in this crew’s call sign, Orbit Watch Light.',
+          'Enter OWL in the Keyword box. The decode shifts are −14, −22, and −11, repeating over letters only.'
+        ]
+      }
+    ];
+
+    const element = id => document.getElementById(id);
+    const form = element('answer-form');
+    const answer = element('answer');
+    const lessonStatus = element('mission-status');
+    const hintButton = element('show-hint');
+    const hintBox = element('hint-box');
+    const nextButton = element('next-mission');
+    const method = element('method');
+    const direction = element('direction');
+    const shift = element('shift');
+    const keyword = element('keyword');
+    const message = element('message');
+    const result = element('result');
+    const phase = element('phase');
+    const copyButton = element('copy-result');
+    const useButton = element('use-result');
+    const benchStatus = element('bench-status');
+    const drafts = missions.map(() => ({ text: '', hints: 0 }));
+    const solved = new Set();
+    const bars = document.querySelectorAll('.signal-track li');
+    let current = 0;
+
+    function letterMapper(cipher, operation, offset, keyText) {
+      const sign = operation === 'decode' ? -1 : 1;
+      if (cipher === 'atbash') return index => 25 - index;
+      if (cipher === 'keyword') {
+        const key = keyText.trim();
+        if (!/^[A-Za-z]{1,16}$/.test(key)) {
+          throw new Error('Enter a keyword with 1 to 16 letters (A–Z).');
+        }
+        const offsets = Array.from(key.toUpperCase(), letter => ALPHABET.indexOf(letter));
+        return (index, position) => (index + sign * offsets[position % offsets.length] + 26) % 26;
+      }
+      const amount = Number(offset);
+      if (!Number.isInteger(amount) || amount < 1 || amount > 25) {
+        throw new Error('Enter a whole-number shift from 1 to 25.');
+      }
+      return index => (index + sign * amount + 26) % 26;
+    }
+
+    function transformMessage(text, mapLetter) {
+      let position = 0;
+      return text.replace(/[A-Za-z]/g, letter => {
+        const upper = letter.toUpperCase();
+        const mapped = ALPHABET[mapLetter(ALPHABET.indexOf(upper), position++)];
+        return letter === upper ? mapped : mapped.toLowerCase();
+      });
+    }
+
+    function showStatus(node, kind, text) {
+      node.dataset.kind = kind;
+      node.textContent = text;
+    }
+
+    const missionButtons = missions.map(({ title }, index) => {
+      const button = document.createElement('button');
+      const number = document.createElement('span');
+      button.type = 'button';
+      button.className = 'mission-button';
+      number.className = 'mission-index';
+      number.setAttribute('aria-hidden', 'true');
+      button.append(number, title);
+      button.addEventListener('click', () => openMission(index));
+      element('mission-nav').append(button);
+      return { button, number };
+    });
+
+    function paintProgress() {
+      element('progress-text').textContent = `${solved.size} / ${missions.length} relays restored`;
+      missionButtons.forEach(({ button, number }, index) => {
+        const complete = solved.has(index);
+        number.textContent = complete ? '✓' : String(index + 1).padStart(2, '0');
+        number.classList.toggle('solved', complete);
+        bars[index].classList.toggle('online', complete);
+        button.setAttribute('aria-pressed', String(index === current));
+        button.setAttribute('aria-label', `${missions[index].title}${complete ? ', restored' : ''}`);
+      });
+    }
+
+    function paintHints() {
+      const count = drafts[current].hints;
+      const hints = missions[current].hints;
+      hintBox.hidden = count === 0;
+      hintBox.replaceChildren(...hints.slice(0, count).map(text => {
+        const line = document.createElement('p');
+        line.textContent = text;
+        return line;
+      }));
+      hintButton.setAttribute('aria-expanded', String(count > 0));
+      hintButton.textContent = count === 0 ? 'Reveal hint' : count < hints.length ? 'Show next hint' : 'Hide hints';
+    }
+
+    function openMission(index) {
+      current = index;
+      const mission = missions[index];
+      element('mission-title').textContent = mission.title;
+      element('mission-brief').textContent = mission.brief;
+      element('mission-cipher').textContent = mission.cipher;
+      element('ciphertext').textContent = mission.dispatch;
+      answer.value = drafts[index].text;
+      answer.removeAttribute('aria-invalid');
+      paintHints();
+      paintProgress();
+      paintUseResult();
+      nextButton.hidden = !solved.has(index) || solved.size === missions.length;
+      if (solved.has(index)) {
+        showStatus(lessonStatus, 'success', 'Relay restored.');
+      } else {
+        showStatus(lessonStatus, '', 'Load the dispatch to try the cipher, then enter the decoded words here.');
+      }
+    }
+
+    function writeLetters(container, letters) {
+      container.replaceChildren(...Array.from(letters, letter => {
+        const tile = document.createElement('span');
+        tile.textContent = letter;
+        return tile;
+      }));
+      container.setAttribute('aria-label', letters.split('').join(' '));
+    }
+
+    function paintUseResult() {
+      const mission = missions[current];
+      useButton.hidden = !result.value || direction.value !== 'decode' || method.value !== mission.method || message.value !== mission.dispatch;
+    }
+
+    function updateWorkbench() {
+      const cipher = method.value;
+      const operation = direction.value;
+      const isKeyword = cipher === 'keyword';
+      const key = keyword.value.trim().toUpperCase();
+      element('shift-field').hidden = cipher !== 'shift';
+      element('keyword-field').hidden = !isKeyword;
+      keyword.removeAttribute('aria-invalid');
+      shift.removeAttribute('aria-invalid');
+
+      let mapLetter;
+      try {
+        mapLetter = letterMapper(cipher, operation, shift.value, keyword.value);
+      } catch (error) {
+        result.value = '';
+        copyButton.disabled = true;
+        paintUseResult();
+        element('phase-field').hidden = true;
+        writeLetters(element('map-output'), '·'.repeat(26));
+        element('map-note').textContent = 'The map appears when the cipher settings are ready.';
+        (isKeyword ? keyword : shift).setAttribute('aria-invalid', 'true');
+        showStatus(benchStatus, 'error', error.message);
+        return;
+      }
+
+      element('phase-field').hidden = !isKeyword;
+      if (isKeyword && phase.dataset.key !== key) {
+        phase.replaceChildren(...Array.from(key, (letter, index) => new Option(`${index + 1} · ${letter}`, index)));
+        phase.dataset.key = key;
+      }
+      const step = Number(phase.value);
+      const mapped = Array.from(ALPHABET, (_, index) => ALPHABET[mapLetter(index, step)]).join('');
+      writeLetters(element('map-output'), mapped);
+      let mapNote = `A → ${mapped[0]} for this ${operation === 'encode' ? 'encoding' : 'decoding'} operation.`;
+      if (isKeyword) mapNote = `Key letter ${key[step]} maps A to ${mapped[0]}. The key advances only on letters.`;
+      if (cipher === 'atbash') mapNote = 'A pairs with Z and Z pairs with A in either direction.';
+      element('map-note').textContent = mapNote;
+      result.value = transformMessage(message.value, mapLetter);
+      copyButton.disabled = !result.value;
+      paintUseResult();
+      showStatus(benchStatus, '', '');
+    }
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const guess = answer.value.toUpperCase().match(/[A-Z0-9]+/g)?.join(' ');
+      if (guess !== missions[current].answer) {
+        answer.setAttribute('aria-invalid', 'true');
+        showStatus(lessonStatus, 'error', 'That code didn’t match. Check the cipher and try again.');
+        return;
+      }
+      answer.removeAttribute('aria-invalid');
+      solved.add(current);
+      paintProgress();
+      const finished = solved.size === missions.length;
+      nextButton.hidden = finished;
+      showStatus(lessonStatus, 'success', finished ? 'Network online. All three dispatches decoded!' : 'Relay restored. Ready for the next mission.');
+    });
+    answer.addEventListener('input', () => {
+      drafts[current].text = answer.value;
+      if (answer.hasAttribute('aria-invalid')) {
+        answer.removeAttribute('aria-invalid');
+        showStatus(lessonStatus, '', '');
+      }
+    });
+    nextButton.addEventListener('click', () => {
+      const order = [...missions.keys()].map((_, index) => (current + index + 1) % missions.length);
+      const target = order.find(index => !solved.has(index));
+      if (target === undefined) return;
+      openMission(target);
+      missionButtons[target].button.focus();
+    });
+    hintButton.addEventListener('click', () => {
+      const draft = drafts[current];
+      draft.hints = (draft.hints + 1) % (missions[current].hints.length + 1);
+      paintHints();
+    });
+    element('load-dispatch').addEventListener('click', () => {
+      const mission = missions[current];
+      method.value = mission.method;
+      direction.value = 'decode';
+      if (mission.method === 'shift') shift.value = 1;
+      message.value = mission.dispatch;
+      phase.value = '0';
+      updateWorkbench();
+      element('bench-heading').focus();
+    });
+    useButton.addEventListener('click', () => {
+      drafts[current].text = result.value;
+      answer.value = result.value;
+      answer.removeAttribute('aria-invalid');
+      showStatus(lessonStatus, '', 'Check the answer to see whether the relay comes back online.');
+      answer.focus();
+    });
+    copyButton.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(result.value);
+        showStatus(benchStatus, 'success', 'Result copied.');
+      } catch {
+        result.focus();
+        result.select();
+        showStatus(benchStatus, '', 'Result selected. Use your device’s Copy command.');
+      }
+    });
+    for (const control of [method, direction, shift, keyword, message, phase]) {
+      control.addEventListener('input', updateWorkbench);
+    }
+    writeLetters(element('map-input'), ALPHABET);
+    openMission(0);
+    updateWorkbench();
+  </script>
+</body>
+</html>
