@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#d2ebf2">
+  <meta name="description" content="Restore a tiny harbor with a to-do list that remembers your progress. A Local Storage assignment by Shunta.">
+  <title>Pocket Harbor — X-22 Local Storage by Shunta</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17323b;
+      --muted: #46616a;
+      --sea: #14766d;
+      --deep: #075751;
+      --line: #b6cecb;
+      --page: #e6f0eb;
+      --paper: #f9fcf7;
+      --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: linear-gradient(#d2ebf2, var(--page) 470px); min-height: 100vh; }
+    h1, h2, h3, p, ul { margin: 0; }
+    button, input { font: inherit; }
+    button { cursor: pointer; touch-action: manipulation; }
+    button:disabled { opacity: .52; cursor: default; }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 3px solid #147e86; outline-offset: 3px; }
+    .shell { width: min(1150px, 100% - 48px); margin-inline: auto; }
+    .masthead { border-bottom: 1px solid #9ebec3; }
+    .masthead .shell { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; }
+    .brand { display: flex; align-items: center; gap: 9px; }
+    .brand-icon { display: grid; place-items: center; width: 26px; height: 26px; background: var(--deep); border-radius: 6px; color: #fff4cc; font-size: 1.08rem; }
+    .smallcaps { font: 750 .76rem var(--mono); letter-spacing: .065em; text-transform: uppercase; }
+    .credit { text-align: right; color: var(--muted); }
+    main { padding-block: 20px 26px; }
+    .hero { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); align-items: stretch; overflow: hidden; border: 1px solid #9dbfc4; border-radius: 13px; background: #eaf6f6; }
+    .hero-copy { align-self: center; padding: 19px 22px 20px; }
+    h1 { color: #152f38; font-size: clamp(2.75rem, 5.65vw, 5rem); line-height: .94; letter-spacing: -.075em; font-weight: 850; }
+    .hero p { max-width: 38ch; color: var(--muted); font-size: .99rem; line-height: 1.42; margin-top: 12px; }
+    .landscape { background: #8ac6e4; min-width: 0; align-self: stretch; display: grid; place-items: center; overflow: hidden; }
+    #harbor-scene { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+    .work-area { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); align-items: start; gap: 14px; margin-top: 14px; }
+    .pane { min-width: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 11px; overflow: hidden; }
+    .pane-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; min-height: 53px; padding: 9px 15px; border-bottom: 1px solid #d3e1db; }
+    .pane-head h2 { font-size: 1.12rem; letter-spacing: -.018em; }
+    .pane-head p { color: var(--muted); font-size: .8rem; }
+    .body { min-width: 0; padding: 12px 15px 15px; }
+    .task-form label { display: block; font-size: .84rem; color: var(--muted); font-weight: 680; margin-bottom: 5px; }
+    .task-form-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; }
+    .task-form-row input[type="text"] { width: 100%; min-height: 41px; padding: 7px 9px; border: 1px solid #8ca9a5; border-radius: 5px; background: #fff; color: var(--ink); }
+    input::placeholder { color: #607980; opacity: 1; }
+    .btn { min-height: 38px; padding: 6px 10px; border: 1px solid #8eaaa6; border-radius: 5px; background: #eef5ef; color: var(--ink); font-weight: 670; font-size: .85rem; }
+    .btn:hover:enabled { border-color: var(--sea); background: #deeee4; }
+    .btn.primary { border-color: var(--deep); background: var(--deep); color: #fff; }
+    .btn.primary:hover:enabled { background: #126d60; }
+    .task-form-row button { min-height: 41px; }
+    .task-form-actions { margin-top: 6px; display: flex; gap: 8px; }
+    .task-form-actions .btn { min-height: 34px; }
+    .filters { display: flex; align-items: center; gap: 6px; margin: 13px 0 9px; }
+    .filter { min-height: 34px; border: 1px solid transparent; padding: 5px 10px; background: transparent; border-radius: 5px; color: var(--muted); font-size: .83rem; font-weight: 720; }
+    .filter:hover { background: #e6f1e9; }
+    .filter[aria-pressed="true"] { color: var(--deep); background: #e1efe4; border-color: #a9c4b4; }
+    .tasks { list-style: none; padding: 0; display: grid; gap: 6px; }
+    .task { display: flex; align-items: center; gap: 8px; min-width: 0; border: 1px solid #c8dbd3; background: #f0f7f0; border-radius: 6px; }
+    .task.complete { background: #e4f0e6; }
+    .task label { display: flex; flex: 1; align-items: center; min-width: 0; min-height: 53px; gap: 9px; padding: 7px 9px; cursor: pointer; }
+    .task input { width: 18px; height: 18px; flex: 0 0 auto; margin: 0; accent-color: var(--deep); }
+    .task-text { min-width: 0; font-weight: 650; overflow-wrap: anywhere; line-height: 1.25; }
+    .task.complete .task-text { color: #476560; text-decoration: line-through; text-decoration-color: #6a8780; }
+    .task small { display: block; margin-top: 3px; color: var(--muted); font-size: .78rem; line-height: 1.25; }
+    .edit { min-height: 36px; margin-right: 6px; }
+    .empty { padding: 10px 0; color: var(--muted); font-size: .9rem; }
+    .task-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-top: 8px; min-height: 20px; }
+    #task-status { color: var(--muted); font-size: .82rem; overflow-wrap: anywhere; }
+    .aside { display: grid; gap: 10px; }
+    .progress-bar { display: flex; align-items: center; gap: 5px; height: 10px; margin-bottom: 9px; }
+    .progress-bar span { flex: 1; height: 100%; border: 1px solid #abc7c1; border-radius: 3px; background: #e0ece7; }
+    .progress-bar span.active { background: #238679; border-color: #238679; }
+    .progress-summary { color: var(--muted); font-size: .91rem; line-height: 1.4; }
+    .progress-summary[data-complete="true"] { color: var(--deep); font-weight: 720; }
+    .save-label { display: inline-flex; align-items: center; gap: 7px; color: var(--deep); font-size: .86rem; font-weight: 750; }
+    .save-label::before { content: ""; width: 8px; height: 8px; background: #25917d; border-radius: 50%; flex: 0 0 auto; }
+    .save-label[data-kind="warning"] { color: #7c4514; }
+    .save-label[data-kind="warning"]::before { background: #ac671d; }
+    .save-desc { margin: 6px 0 9px; color: var(--muted); font-size: .87rem; line-height: 1.42; }
+    .save-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .storage-details { margin-top: 10px; padding-top: 9px; border-top: 1px solid #d3e1db; }
+    .storage-details summary { cursor: pointer; color: var(--deep); font-size: .9rem; font-weight: 690; }
+    .details-body { margin-top: 8px; color: var(--muted); font-size: .83rem; line-height: 1.48; }
+    .details-body code { color: var(--deep); font-family: var(--mono); }
+    .details-body pre { max-height: 155px; overflow: auto; padding: 8px 9px; margin: 7px 0; border: 1px solid #c4d6d1; border-radius: 5px; background: #e9f3ed; color: #1e473e; font: .76rem/1.45 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+    .reset-confirm { margin-top: 7px; padding: 8px; border: 1px solid #dfbd76; border-radius: 4px; background: #fff2cf; color: #5d431d; }
+    .footer { margin-top: 13px; }
+    .footer a { color: var(--deep); text-underline-offset: .2em; font-size: .88rem; }
+    @media (max-width: 820px) {
+      .shell { width: min(640px, 100% - 32px); }
+      .hero { grid-template-columns: minmax(0, 1fr); }
+      .hero p { max-width: 100%; }
+      .hero-copy { padding: 15px 15px 13px; }
+      .work-area { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    }
+    @media (max-width: 450px) {
+      .shell { width: calc(100% - 22px); }
+      .masthead .shell { min-height: 46px; }
+      .masthead .smallcaps { font-size: .66rem; }
+      main { padding-top: 11px; }
+      .hero-copy { padding: 13px 12px 12px; }
+      h1 { font-size: clamp(2.35rem, 11vw, 3.1rem); }
+      .hero p { margin-top: 7px; font-size: .92rem; }
+      .pane-head, .body { padding-inline: 11px; }
+      .task-form-row input[type="text"], .task-form-row button, .btn { min-height: 44px; }
+      .task-form-actions .btn { min-height: 39px; }
+      .filter { min-height: 40px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell">
+      <div class="brand smallcaps"><span class="brand-icon" aria-hidden="true">✦</span> Pocket Harbor</div>
+      <p class="credit smallcaps">X-22 Local Storage · Shunta</p>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-labelledby="heading">
+      <div class="hero-copy">
+        <h1 id="heading">Pocket Harbor</h1>
+        <p>Check off repairs to bring the harbor back to life. Your to-do list is here when you return.</p>
+      </div>
+      <div class="landscape">
+        <canvas id="harbor-scene" width="360" height="145" role="img" aria-label="A small harbor waiting for repairs"></canvas>
+      </div>
+    </section>
+
+    <div class="work-area">
+      <section class="pane" aria-labelledby="tasks-heading">
+        <header class="pane-head">
+          <h2 id="tasks-heading">Harbor checklist</h2>
+          <p id="task-count">0 tasks finished</p>
+        </header>
+        <div class="body">
+          <form class="task-form" id="task-form">
+            <label for="task-text" id="task-label">Add something to do</label>
+            <div class="task-form-row">
+              <input id="task-text" type="text" maxlength="70" autocomplete="off" placeholder="e.g. Paint the buoy" required>
+              <button class="btn primary" id="submit-task" type="submit">Add task</button>
+            </div>
+            <div class="task-form-actions" id="edit-actions" hidden>
+              <button class="btn" type="button" id="cancel-edit">Cancel edit</button>
+              <button class="btn" type="button" id="delete-task">Remove task</button>
+            </div>
+          </form>
+          <div class="filters" role="group" aria-label="Filter tasks">
+            <button type="button" class="filter" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="filter" data-filter="todo" aria-pressed="false">To do</button>
+            <button type="button" class="filter" data-filter="done" aria-pressed="false">Done</button>
+          </div>
+          <ul class="tasks" id="task-list"></ul>
+          <p class="empty" id="empty-list" hidden></p>
+          <div class="task-footer">
+            <p role="status" id="task-status"></p>
+          </div>
+        </div>
+      </section>
+
+      <div class="aside">
+        <section class="pane" aria-labelledby="progress-heading">
+          <header class="pane-head">
+            <h2 id="progress-heading">Harbor repairs</h2>
+            <p id="repair-count">0 / 3 complete</p>
+          </header>
+          <div class="body">
+            <div class="progress-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+            <p id="progress-summary" class="progress-summary" role="status">Start with any repair on the checklist.</p>
+          </div>
+        </section>
+
+        <section class="pane" aria-labelledby="storage-heading">
+          <header class="pane-head"><h2 id="storage-heading">Your save</h2></header>
+          <div class="body">
+            <p class="save-label" id="save-state" role="status">Ready to save</p>
+            <p class="save-desc" id="save-desc">Check off a repair or add a task to create a local save.</p>
+            <div class="save-actions">
+              <button type="button" class="btn" id="reload" disabled>Reload &amp; check</button>
+            </div>
+            <details class="storage-details" id="storage-details">
+              <summary>See what’s saved</summary>
+              <div class="details-body">
+                <p><code>localStorage.setItem()</code> saves the checklist as JSON. <code>getItem()</code> reads it when this page opens. Reset uses <code>removeItem()</code> to remove this harbor’s save.</p>
+                <pre id="saved-json">No save yet.</pre>
+                <button type="button" class="btn" id="reset-save">Reset harbor</button>
+                <div class="reset-confirm" id="reset-confirm" hidden>
+                  <p>Reset repairs and remove the tasks you added?</p>
+                  <div class="save-actions">
+                    <button type="button" class="btn primary" id="confirm-reset">Reset my save</button>
+                    <button type="button" class="btn" id="cancel-reset">Cancel</button>
+                  </div>
+                </div>
+              </div>
+            </details>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <footer class="footer"><a href="t2a22-local-storage-shunta.html">Original T2A22 Local Storage assignment</a></footer>
+  </main>
+  <script>
+    'use strict';
+
+    function drawHarbor(canvas, { dock, lamp, radio }) {
+      const width = 360;
+      const height = 145;
+      if (canvas.width !== width) canvas.width = width;
+      if (canvas.height !== height) canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const dusk = dock && lamp && radio;
+      const palette = dusk ? {
+        sky: '#35466b', haze: '#8a7186', cloud: '#b0a0ad', sun: '#ffb87c',
+        peak: '#646580', islands: '#466778', sea: '#246079', wake: '#68acb1',
+        nearSea: '#397c8b', shore: '#be9c79', rock: '#5a665f', grass: '#648b70',
+        nearGrass: '#4a7864', cream: '#f3d4a7', salmon: '#e47c63', dark: '#273d51'
+      } : {
+        sky: '#c3edf2', haze: '#e2f5e7', cloud: '#fdf9e8', sun: '#ffdb8d',
+        peak: '#a2d0c9', islands: '#73aea9', sea: '#4fb9ca', wake: '#d0f4e9',
+        nearSea: '#69cdd2', shore: '#eed3a3', rock: '#a29478', grass: '#89ba8b',
+        nearGrass: '#62a17d', cream: '#fff3d7', salmon: '#e77c69', dark: '#24465b'
+      };
+
+      function fill(color, x, y, w, h) {
+        ctx.fillStyle = color;
+        ctx.fillRect(x, y, w, h);
+      }
+
+      function shape(color, points) {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(points[0][0], points[0][1]);
+        for (const [x, y] of points.slice(1)) ctx.lineTo(x, y);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      function cloud(x, y, length) {
+        fill(palette.cloud, x, y + 4, length, 3);
+        fill(palette.cloud, x + 5, y + 1, length - 13, 4);
+        fill(palette.cloud, x + 12, y - 2, length - 27, 5);
+      }
+
+      // Low clouds and layered headlands give the small scene depth.
+      fill(palette.sky, 0, 0, width, height);
+      fill(palette.haze, 0, 61, width, 19);
+      const sunY = dusk ? 46 : 21;
+      shape(palette.sun, [[53,sunY],[67,sunY],[75,sunY+7],[75,sunY+19],[67,sunY+26],[53,sunY+26],[45,sunY+19],[45,sunY+7]]);
+      if (dusk) {
+        for (const [x, y] of [[16,20],[35,10],[87,24],[112,8],[149,24],[173,13],[209,24],[234,7],[314,11],[339,30]]) {
+          fill('#fff3cb', x, y, 1, 1);
+        }
+      } else {
+        cloud(96, 16, 53);
+        cloud(158, 37, 47);
+        cloud(311, 20, 43);
+        shape(palette.dark, [[91,41],[95,42],[98,45],[101,42],[105,41],[102,44],[98,47],[94,44]]);
+        shape(palette.dark, [[113,34],[116,35],[118,37],[120,35],[123,34],[120,37],[118,38],[116,37]]);
+      }
+      shape(palette.peak, [[0,68],[17,62],[29,63],[49,76],[65,76],[94,58],[113,66],[131,56],[159,74],[181,74],[202,62],[239,72],[265,69],[293,61],[309,65],[327,57],[360,63],[360,83],[0,83]]);
+      shape(palette.islands, [[0,77],[16,73],[24,69],[40,67],[59,74],[78,76],[94,72],[110,72],[138,78],[158,76],[176,69],[192,69],[208,75],[228,77],[256,75],[281,66],[306,66],[322,76],[344,74],[360,71],[360,85],[0,85]]);
+
+      // The clipped beam sits behind the tower and the foreground buildings.
+      if (lamp) {
+        shape(dusk ? '#edd99c4f' : '#fff6cbab', [[285,31],[118,12],[118,47],[285,37]]);
+        shape(dusk ? '#ffe9b24a' : '#fffde97d', [[285,33],[133,25],[133,34],[285,36]]);
+      }
+
+      fill(palette.sea, 0, 83, width, 62);
+      fill(palette.nearSea, 0, 106, width, 39);
+      fill(palette.wake, 1, 83, 93, 1);
+      fill(palette.wake, 105, 85, 72, 1);
+      for (const [x, y, length] of [[5,92,23],[48,89,19],[107,95,27],[152,93,19],[180,88,21],[36,100,24],[68,96,10],[4,107,31],[93,104,17],[111,118,20],[13,127,28],[49,136,42],[100,141,38],[82,128,23],[54,112,18],[164,138,15],[184,98,14]]) {
+        fill(palette.wake, x, y, length, 1);
+      }
+
+      shape(palette.wake, [[360,85],[283,87],[254,93],[231,92],[213,99],[180,102],[160,113],[151,127],[124,138],[118,145],[360,145]]);
+      shape(palette.shore, [[360,81],[291,84],[266,88],[254,91],[231,90],[213,96],[182,100],[163,111],[155,124],[129,136],[125,145],[360,145]]);
+      shape(palette.rock, [[360,78],[325,80],[291,81],[265,85],[254,89],[232,87],[211,93],[183,97],[167,109],[158,124],[143,131],[139,138],[170,141],[207,132],[244,134],[291,121],[328,124],[360,115]]);
+      shape(palette.grass, [[360,76],[325,77],[291,78],[263,81],[252,86],[232,85],[208,91],[185,94],[170,104],[164,116],[186,120],[207,118],[231,125],[257,116],[289,115],[309,108],[333,109],[360,107]]);
+      shape(palette.nearGrass, [[360,113],[321,117],[293,114],[262,120],[230,124],[206,122],[188,119],[166,124],[160,132],[177,134],[203,128],[238,134],[271,128],[291,126],[330,127],[360,120]]);
+      shape(palette.shore, [[171,108],[184,102],[219,101],[259,94],[305,87],[310,90],[260,100],[220,105],[185,106],[173,112]]);
+
+      // A few low grasses and stones make the coastline feel inhabited.
+      for (const [x, y] of [[183,113],[195,112],[214,115],[235,114],[255,110],[270,106],[319,92],[336,99],[347,89],[225,130],[266,125],[312,120]]) {
+        fill(palette.nearGrass, x, y, 8, 2);
+        fill(palette.nearGrass, x + 3, y - 2, 2, 2);
+      }
+      for (const [x, y] of [[153,131],[177,137],[205,136],[279,134],[321,131],[348,124]]) {
+        fill(palette.rock, x, y, 6, 2);
+      }
+
+      // The radio hut and mast stand at the foot of the lighthouse.
+      fill(palette.dark, 218, 83, 32, 19);
+      fill('#527478', 220, 83, 28, 17);
+      shape(palette.dark, [[215,84],[227,73],[241,73],[253,84]]);
+      shape(palette.salmon, [[218,82],[229,74],[241,74],[248,82]]);
+      fill(palette.dark, 234, 89, 8, 13);
+      fill(radio ? '#ffe799' : '#809698', 222, 88, 7, 6);
+      fill(palette.dark, 225, 88, 1, 6);
+      if (radio) {
+        fill(palette.dark, 231, 58, 2, 17);
+        fill(palette.dark, 224, 60, 16, 2);
+        fill(palette.dark, 227, 56, 10, 2);
+        fill('#fff2a6', 230, 53, 4, 3);
+        fill(palette.cream, 220, 53, 4, 2);
+        fill(palette.cream, 240, 53, 4, 2);
+        fill(palette.cream, 216, 49, 4, 2);
+        fill(palette.cream, 244, 49, 4, 2);
+      } else {
+        fill(palette.dark, 232, 65, 2, 9);
+        fill(palette.dark, 234, 64, 5, 2);
+        fill(palette.dark, 239, 62, 4, 2);
+      }
+
+      // Lighthouse details remain legible when the card is narrow.
+      shape(palette.dark, [[272,41],[305,41],[311,93],[266,93]]);
+      shape(palette.cream, [[274,43],[303,43],[309,92],[268,92]]);
+      shape(palette.salmon, [[273,52],[304,52],[305,61],[272,61]]);
+      shape(palette.salmon, [[271,71],[306,71],[307,79],[270,79]]);
+      shape('#293e4f2a', [[299,43],[303,43],[309,92],[304,92]]);
+      fill(palette.dark, 285, 82, 9, 10);
+      fill(palette.dark, 286, 65, 5, 5);
+      fill(dusk ? '#e0b97a' : '#8fb4ad', 287, 66, 3, 3);
+      fill(palette.dark, 267, 41, 42, 3);
+      fill(palette.dark, 276, 25, 24, 16);
+      fill(lamp ? '#ffe18c' : '#89a3a6', 278, 27, 20, 13);
+      fill(lamp ? '#fff4c4' : '#a9c2c1', 284, 28, 7, 10);
+      fill(palette.dark, 288, 26, 2, 15);
+      shape(palette.dark, [[272,26],[279,18],[285,15],[291,15],[298,18],[305,26]]);
+      shape(palette.salmon, [[275,24],[281,19],[286,17],[291,17],[297,20],[301,24]]);
+      fill(palette.dark, 287, 12, 2, 4);
+
+      // Missing planks become a usable jetty with a tidy, moored skiff.
+      const plank = dock ? '#a76d5a' : '#8a8074';
+      fill(palette.dark, 112, 103, 75, 3);
+      for (const x of [117, 136, 158, 176]) fill(palette.dark, x, 105, 4, 14);
+      for (const x of dock ? [112,121,130,139,148,157,166,175,184] : [121,139,148,166,175,184]) {
+        fill(plank, x, 101, 8, 4);
+        if (dock) fill('#e4aa80', x, 101, 8, 1);
+      }
+      if (dock) {
+        fill(palette.cream, 110, 99, 2, 11);
+        shape(palette.cream, [[91,112],[110,105],[110,107],[91,114]]);
+      }
+      const boatX = dock ? 57 : 37;
+      shape(palette.dark, [[boatX,112],[boatX+42,112],[boatX+35,121],[boatX+10,121]]);
+      shape(palette.salmon, [[boatX+2,112],[boatX+40,112],[boatX+34,118],[boatX+10,118]]);
+      fill(palette.cream, boatX+9, 109, 23, 3);
+      fill(palette.dark, boatX+21, 93, 1, 16);
+      shape(dock ? palette.cream : '#a6bec0', [[boatX+20,94],[boatX+20,108],[boatX+9,108]]);
+      shape(dock ? palette.cream : '#afc7ca', [[boatX+23,98],[boatX+31,108],[boatX+23,108]]);
+      fill(palette.wake, boatX+3, 123, 32, 1);
+    }
+
+    const SAVE_KEY = 'x-t2a22-pocket-harbor-v1';
+    const MAX_TASKS = 50;
+    const MAX_TEXT = 70;
+    const repairs = [
+      { id: 'dock', text: 'Patch the landing dock', detail: 'Give boats a place to tie up.' },
+      { id: 'lamp', text: 'Fit the lighthouse lens', detail: 'Send a beam across the bay.' },
+      { id: 'radio', text: 'Reconnect the harbor radio', detail: 'Bring the weather reports back online.' }
+    ];
+    const repairDetails = new Map(repairs.map(({ id, detail }) => [id, detail]));
+
+    function newHarbor() {
+      return { version: 1, tasks: repairs.map(({ id, text }) => ({ id, text, done: false })), updatedAt: null };
+    }
+
+    function validSave(value) {
+      if (!value || value.version !== 1 || !Array.isArray(value.tasks) || value.tasks.length < repairs.length || value.tasks.length > MAX_TASKS) return false;
+      if (!Number.isSafeInteger(value.updatedAt) || value.updatedAt < 0 || value.updatedAt > 8.64e15) return false;
+
+      const ids = new Set();
+      for (const task of value.tasks) {
+        if (!task || typeof task.id !== 'string' || ids.has(task.id)) return false;
+        if (!repairDetails.has(task.id) && !/^task-[a-z0-9-]{1,80}$/i.test(task.id)) return false;
+        if (typeof task.text !== 'string' || !task.text.trim() || task.text.length > MAX_TEXT || typeof task.done !== 'boolean') return false;
+        ids.add(task.id);
+      }
+      return repairs.every(({ id }) => ids.has(id));
+    }
+
+    function readSave() {
+      let raw;
+      try {
+        raw = localStorage.getItem(SAVE_KEY);
+      } catch {
+        return { kind: 'blocked' };
+      }
+      if (raw === null) return { kind: 'fresh' };
+      try {
+        const value = JSON.parse(raw);
+        if (validSave(value)) return { kind: 'restored', value };
+      } catch {
+        // Keep unreadable saved data until the user resets this harbor.
+      }
+      return { kind: 'invalid' };
+    }
+
+    function writeSave(value) {
+      const next = { ...value, updatedAt: Date.now() };
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(next));
+        return { kind: 'saved', value: next };
+      } catch {
+        return { kind: 'blocked' };
+      }
+    }
+
+    const element = id => document.getElementById(id);
+    const form = element('task-form');
+    const input = element('task-text');
+    const list = element('task-list');
+    const status = element('task-status');
+    const scene = element('harbor-scene');
+    const filterButtons = Array.from(document.querySelectorAll('[data-filter]'));
+    const bars = Array.from(document.querySelectorAll('.progress-bar span'));
+    const confirmReset = element('reset-confirm');
+
+    let record = readSave();
+    let state = record.value ?? newHarbor();
+    let filter = 'all';
+    let editing = null;
+
+    function paintSave() {
+      const copy = {
+        fresh: ['Ready to save', 'Check off a repair or add a task to create a local save.'],
+        saved: ['Saved on this browser', 'Reload the page to check that your repairs and tasks are still here.'],
+        restored: ['Restored from this browser', 'Your saved repairs and tasks were loaded from Local Storage.'],
+        reset: ['Harbor reset', 'Check off a repair or add a task to begin a new save.'],
+        blocked: ['Saving is unavailable', 'You can use the checklist here. Your current changes may disappear when you leave.'],
+        invalid: ['Save needs a reset', 'This browser kept a save that the page couldn’t read. Reset the harbor to save new changes.']
+      };
+      const [title, detail] = copy[record.kind];
+      element('save-state').textContent = title;
+      element('save-state').dataset.kind = ['blocked', 'invalid'].includes(record.kind) ? 'warning' : 'ready';
+      element('save-desc').textContent = detail;
+      element('reload').disabled = !record.value;
+      element('reset-save').disabled = !record.value && !['blocked', 'invalid'].includes(record.kind);
+      element('saved-json').textContent = record.value ? JSON.stringify(record.value, null, 2) : record.kind === 'invalid' ? 'Unreadable save kept until you reset it.' : 'No readable save to display.';
+    }
+
+    function paintHarbor() {
+      const completed = state.tasks.filter(task => task.done);
+      const flags = Object.fromEntries(repairs.map(({ id }) => [id, completed.some(task => task.id === id)]));
+      const count = Object.values(flags).filter(Boolean).length;
+      const summary = element('progress-summary');
+      bars.forEach((bar, index) => bar.classList.toggle('active', index < count));
+      element('repair-count').textContent = `${count} / ${repairs.length} complete`;
+      element('task-count').textContent = `${completed.length} of ${state.tasks.length} done`;
+      summary.dataset.complete = String(count === repairs.length);
+      summary.textContent = [
+        'Check off any repair to start restoring the harbor.',
+        'One repair done. Watch the harbor change as you finish the rest.',
+        'One more repair brings the whole harbor online.',
+        'Harbor restored! The lights are on and the boats can come home.'
+      ][count];
+      drawHarbor(scene, flags);
+      const active = repairs.filter(({ id }) => flags[id]).map(({ id }) => ({ dock: 'dock repaired', lamp: 'lighthouse lit', radio: 'radio connected' }[id]));
+      scene.setAttribute('aria-label', active.length ? `Pocket Harbor with ${active.join(', ')}.` : 'Pocket Harbor waiting for its three repairs.');
+    }
+
+    function taskRow(task) {
+      const row = document.createElement('li');
+      const label = document.createElement('label');
+      const tick = document.createElement('input');
+      const stack = document.createElement('span');
+      const name = document.createElement('span');
+      row.className = task.done ? 'task complete' : 'task';
+      tick.type = 'checkbox';
+      tick.checked = task.done;
+      tick.dataset.taskId = task.id;
+      tick.setAttribute('aria-label', task.text);
+      tick.addEventListener('change', () => {
+        commit(state.tasks.map(item => item.id === task.id ? { ...item, done: tick.checked } : item), tick.checked ? 'Task completed.' : 'Task moved back to To do.');
+      });
+      name.className = 'task-text';
+      name.textContent = task.text;
+      stack.append(name);
+      if (repairDetails.has(task.id)) {
+        const detail = document.createElement('small');
+        detail.textContent = repairDetails.get(task.id);
+        stack.append(detail);
+      }
+      label.append(tick, stack);
+      row.append(label);
+
+      if (!repairDetails.has(task.id)) {
+        const edit = document.createElement('button');
+        edit.type = 'button';
+        edit.className = 'btn edit';
+        edit.textContent = 'Edit';
+        edit.setAttribute('aria-label', `Edit ${task.text}`);
+        edit.addEventListener('click', () => startEdit(task));
+        row.append(edit);
+      }
+      return row;
+    }
+
+    function paintTasks() {
+      const focusId = document.activeElement?.dataset.taskId;
+      for (const button of filterButtons) button.setAttribute('aria-pressed', String(button.dataset.filter === filter));
+      const visible = state.tasks.filter(task => filter === 'all' || task.done === (filter === 'done'));
+      list.replaceChildren(...visible.map(taskRow));
+      element('empty-list').hidden = visible.length > 0;
+      element('empty-list').textContent = filter === 'done' ? 'Finish a task and it will appear here.' : 'Everything is done. Add a task whenever you need one.';
+      if (focusId) {
+        const next = Array.from(list.querySelectorAll('input')).find(tick => tick.dataset.taskId === focusId);
+        (next ?? filterButtons.find(button => button.dataset.filter === filter)).focus({ preventScroll: true });
+      }
+      if (editing && !state.tasks.some(task => task.id === editing)) finishEdit();
+    }
+
+    function paint() {
+      paintTasks();
+      paintHarbor();
+      paintSave();
+    }
+
+    function commit(tasks, message) {
+      state = { ...state, tasks };
+      if (record.kind !== 'invalid') {
+        record = writeSave(state);
+        if (record.value) state = record.value;
+      }
+      status.textContent = message;
+      paint();
+    }
+
+    function startEdit(task) {
+      editing = task.id;
+      element('task-label').textContent = 'Edit task';
+      element('submit-task').textContent = 'Save edit';
+      element('edit-actions').hidden = false;
+      input.value = task.text;
+      input.setCustomValidity('');
+      input.focus();
+      input.select();
+    }
+
+    function finishEdit() {
+      editing = null;
+      input.value = '';
+      input.setCustomValidity('');
+      element('task-label').textContent = 'Add something to do';
+      element('submit-task').textContent = 'Add task';
+      element('edit-actions').hidden = true;
+    }
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const text = input.value.trim();
+      if (!text) {
+        input.setCustomValidity('Enter a task first.');
+        input.reportValidity();
+        return;
+      }
+      if (editing) {
+        const tasks = state.tasks.map(task => task.id === editing ? { ...task, text } : task);
+        finishEdit();
+        commit(tasks, 'Task updated.');
+      } else {
+        if (state.tasks.length >= MAX_TASKS) {
+          status.textContent = 'Your list is full. Remove a task to make room.';
+          return;
+        }
+        const id = 'task-' + (globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + '-' + Math.random().toString(36).slice(2));
+        input.value = '';
+        if (filter === 'done') filter = 'all';
+        commit([...state.tasks, { id, text, done: false }], 'Task added.');
+      }
+      input.focus({ preventScroll: true });
+    });
+    input.addEventListener('input', () => input.setCustomValidity(''));
+    for (const button of filterButtons) {
+      button.addEventListener('click', () => {
+        filter = button.dataset.filter;
+        status.textContent = '';
+        paintTasks();
+      });
+    }
+    element('cancel-edit').addEventListener('click', () => { finishEdit(); input.focus(); });
+    element('delete-task').addEventListener('click', () => {
+      const tasks = state.tasks.filter(task => task.id !== editing);
+      finishEdit();
+      commit(tasks, 'Task removed.');
+      input.focus();
+    });
+    element('reload').addEventListener('click', () => location.reload());
+    element('reset-save').addEventListener('click', () => { confirmReset.hidden = false; element('cancel-reset').focus(); });
+    element('cancel-reset').addEventListener('click', () => { confirmReset.hidden = true; element('reset-save').focus(); });
+    element('confirm-reset').addEventListener('click', () => {
+      confirmReset.hidden = true;
+      try {
+        localStorage.removeItem(SAVE_KEY);
+      } catch {
+        element('save-desc').textContent = 'The browser couldn’t reset your save. Your checklist is still here.';
+        element('reset-save').focus();
+        return;
+      }
+      finishEdit();
+      record = { kind: 'reset' };
+      state = newHarbor();
+      filter = 'all';
+      status.textContent = '';
+      paint();
+      element('storage-details').querySelector('summary').focus();
+    });
+    window.addEventListener('storage', event => {
+      if (event.key !== SAVE_KEY && event.key !== null) return;
+      record = readSave();
+      if (record.value || record.kind === 'fresh') state = record.value ?? newHarbor();
+      paint();
+    });
+    paint();
+  </script>
+</body>
+</html>
