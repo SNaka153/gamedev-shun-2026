@@ -9,18 +9,62 @@
 
 <h1 align="center">LINKBOUND - Level 1</h1>
 
-<p>Use W, A, S, D to move.</p>
+<p>Use W, A, S, D to move through the maze.</p>
 
 <script>
 
 let mySpeed = 10
 
+// Collision detection
+function myHitOther(my1, my2){
+
+    let left1 = parseInt(document.getElementById(my1).style.left)
+    let right1 = left1 + parseInt(document.getElementById(my1).style.width)
+    let top1 = parseInt(document.getElementById(my1).style.top)
+    let bottom1 = top1 + parseInt(document.getElementById(my1).style.height)
+
+    let left2 = parseInt(document.getElementById(my2).style.left)
+    let right2 = left2 + parseInt(document.getElementById(my2).style.width)
+    let top2 = parseInt(document.getElementById(my2).style.top)
+    let bottom2 = top2 + parseInt(document.getElementById(my2).style.height)
+
+    if (
+        right1 >= left2 &&
+        bottom1 >= top2 &&
+        left1 <= right2 &&
+        top1 <= bottom2
+    ){
+        return true
+    }
+
+    return false
+}
+
+// Check wall collisions
+function myCheckHit(){
+
+    if (
+        myHitOther('myImg01', 'myWall01') ||
+        myHitOther('myImg01', 'myWall02') ||
+        myHitOther('myImg01', 'myWall03')
+    ){
+        return true
+    }
+
+    return false
+}
+
+// Player movement
 function myMove(myKey){
 
     let myPlayer = document.getElementById('myImg01')
 
     let myX = parseInt(myPlayer.style.left)
     let myY = parseInt(myPlayer.style.top)
+
+    // Save the old position
+    let myOldX = myX
+    let myOldY = myY
 
     if (myKey == 'd'){
         myX += mySpeed
@@ -38,8 +82,31 @@ function myMove(myKey){
         myY += mySpeed
     }
 
+    // Keep the player inside the game
+    if (myX < 0){
+        myX = 0
+    }
+
+    if (myX > 740){
+        myX = 740
+    }
+
+    if (myY < 0){
+        myY = 0
+    }
+
+    if (myY > 440){
+        myY = 440
+    }
+
     myPlayer.style.left = myX + 'px'
     myPlayer.style.top = myY + 'px'
+
+    // Return to the old position if a wall is hit
+    if (myCheckHit()){
+        myPlayer.style.left = myOldX + 'px'
+        myPlayer.style.top = myOldY + 'px'
+    }
 
 }
 
@@ -52,6 +119,7 @@ function myMove(myKey){
             background-image:url('myBackground01.jpg');
             background-size:100% 100%;">
 
+    <!-- Player -->
     <img id="myImg01"
          src="myImage01.png"
          style="position:absolute;
@@ -59,6 +127,34 @@ function myMove(myKey){
                 height:60px;
                 left:30px;
                 top:220px;">
+
+    <!-- Maze walls -->
+    <div id="myWall01"
+         style="position:absolute;
+                background-color:darkgreen;
+                width:20px;
+                height:320px;
+                left:200px;
+                top:0px;">
+    </div>
+
+    <div id="myWall02"
+         style="position:absolute;
+                background-color:darkgreen;
+                width:20px;
+                height:320px;
+                left:400px;
+                top:180px;">
+    </div>
+
+    <div id="myWall03"
+         style="position:absolute;
+                background-color:darkgreen;
+                width:20px;
+                height:320px;
+                left:600px;
+                top:0px;">
+    </div>
 
 </div>
 
