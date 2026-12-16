@@ -9,11 +9,14 @@
 
 <h1 align="center">LINKBOUND - Level 1</h1>
 
-<p>Use W, A, S, D to move through the maze.</p>
+<p>Use W, A, S, D to move and collect all three crystals.</p>
+
+<h3 id="myScoreText">Crystals: 0/3</h3>
 
 <script>
 
 let mySpeed = 10
+let myScore = 0
 
 // Collision detection
 function myHitOther(my1, my2){
@@ -54,6 +57,25 @@ function myCheckHit(){
     return false
 }
 
+// NEW: Collect a crystal
+function myCollectCrystal(myId){
+
+    let myCrystal = document.getElementById(myId)
+
+    if (
+        myCrystal.style.display != 'none' &&
+        myHitOther('myImg01', myId)
+    ){
+
+        myCrystal.style.display = 'none'
+
+        myScore += 1
+
+        document.getElementById('myScoreText').innerHTML =
+            'Crystals: ' + myScore + '/3'
+    }
+}
+
 // Player movement
 function myMove(myKey){
 
@@ -62,7 +84,6 @@ function myMove(myKey){
     let myX = parseInt(myPlayer.style.left)
     let myY = parseInt(myPlayer.style.top)
 
-    // Save the old position
     let myOldX = myX
     let myOldY = myY
 
@@ -102,12 +123,16 @@ function myMove(myKey){
     myPlayer.style.left = myX + 'px'
     myPlayer.style.top = myY + 'px'
 
-    // Return to the old position if a wall is hit
+    // Wall collision
     if (myCheckHit()){
         myPlayer.style.left = myOldX + 'px'
         myPlayer.style.top = myOldY + 'px'
     }
 
+    // NEW: Check all three crystals
+    myCollectCrystal('myCrystal01')
+    myCollectCrystal('myCrystal02')
+    myCollectCrystal('myCrystal03')
 }
 
 </script>
@@ -155,6 +180,37 @@ function myMove(myKey){
                 left:600px;
                 top:0px;">
     </div>
+
+    <!-- NEW: Crystals -->
+    <div id="myCrystal01"
+         style="position:absolute;
+                width:30px;
+                height:30px;
+                left:100px;
+                top:400px;
+                color:cyan;
+                font-size:30px;
+                line-height:30px;">◆</div>
+
+    <div id="myCrystal02"
+         style="position:absolute;
+                width:30px;
+                height:30px;
+                left:300px;
+                top:70px;
+                color:cyan;
+                font-size:30px;
+                line-height:30px;">◆</div>
+
+    <div id="myCrystal03"
+         style="position:absolute;
+                width:30px;
+                height:30px;
+                left:700px;
+                top:400px;
+                color:cyan;
+                font-size:30px;
+                line-height:30px;">◆</div>
 
 </div>
 
