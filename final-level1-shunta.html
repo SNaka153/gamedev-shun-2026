@@ -13,10 +13,13 @@
 
 <h3 id="myScoreText">Crystals: 0/3</h3>
 
+<p id="myMessage">Collect all crystals to unlock the portal.</p>
+
 <script>
 
 let mySpeed = 10
 let myScore = 0
+let myGameWon = false
 
 // Collision detection
 function myHitOther(my1, my2){
@@ -57,7 +60,7 @@ function myCheckHit(){
     return false
 }
 
-// NEW: Collect a crystal
+// Collect a crystal
 function myCollectCrystal(myId){
 
     let myCrystal = document.getElementById(myId)
@@ -76,8 +79,50 @@ function myCollectCrystal(myId){
     }
 }
 
+// NEW: Check portal and win condition
+function myCheckPortal(){
+
+    let myPortal = document.getElementById('myPortal')
+
+    if (myScore >= 3){
+
+        myPortal.style.backgroundColor = 'purple'
+        myPortal.innerHTML = 'OPEN'
+
+        document.getElementById('myMessage').innerHTML =
+            'Portal unlocked! Go to the portal.'
+    }
+    else{
+
+        document.getElementById('myMessage').innerHTML =
+            'Collect all crystals to unlock the portal.'
+    }
+
+    if (myHitOther('myImg01', 'myPortal')){
+
+        if (myScore >= 3){
+
+            myGameWon = true
+
+            document.getElementById('myMessage').innerHTML =
+                'You Win! Level 1 completed.'
+
+        }
+        else{
+
+            document.getElementById('myMessage').innerHTML =
+                'Portal locked! Collect all three crystals.'
+        }
+    }
+}
+
 // Player movement
 function myMove(myKey){
+
+    // NEW: Stop movement after winning
+    if (myGameWon == true){
+        return
+    }
 
     let myPlayer = document.getElementById('myImg01')
 
@@ -129,10 +174,13 @@ function myMove(myKey){
         myPlayer.style.top = myOldY + 'px'
     }
 
-    // NEW: Check all three crystals
+    // Check crystals
     myCollectCrystal('myCrystal01')
     myCollectCrystal('myCrystal02')
     myCollectCrystal('myCrystal03')
+
+    // NEW: Check the portal
+    myCheckPortal()
 }
 
 </script>
@@ -181,7 +229,7 @@ function myMove(myKey){
                 top:0px;">
     </div>
 
-    <!-- NEW: Crystals -->
+    <!-- Crystals -->
     <div id="myCrystal01"
          style="position:absolute;
                 width:30px;
@@ -212,7 +260,24 @@ function myMove(myKey){
                 font-size:30px;
                 line-height:30px;">◆</div>
 
+    <!-- NEW: Portal -->
+    <div id="myPortal"
+         style="position:absolute;
+                width:60px;
+                height:80px;
+                left:710px;
+                top:60px;
+                background-color:gray;
+                color:white;
+                text-align:center;
+                line-height:80px;">LOCKED</div>
+
 </div>
+
+<br>
+
+<input type="button" value="Restart"
+       onclick="location.reload()">
 
 </body>
 </html>
