@@ -5,13 +5,14 @@
 <title>LINKBOUND - Level 1</title>
 </head>
 
-<body onkeydown="myMove(event.key)">
+<body onkeydown="myMove(event.key)" onload="myStartObstacle()">
 
 <h1 align="center">LINKBOUND - Level 1</h1>
 
-<p>Use W, A, S, D to move and collect all three crystals.</p>
+<p>Use W, A, S, D to collect all crystals and avoid the moving obstacle.</p>
 
 <h3 id="myScoreText">Crystals: 0/3</h3>
+<h3 id="myLivesText">Lives: 3</h3>
 
 <p id="myMessage">Collect all crystals to unlock the portal.</p>
 
@@ -20,6 +21,11 @@
 let mySpeed = 10
 let myScore = 0
 let myGameWon = false
+
+// NEW: Lives and obstacle variables
+let myLives = 3
+let myObstacleSpeed = 5
+let myTimer
 
 // Collision detection
 function myHitOther(my1, my2){
@@ -60,7 +66,7 @@ function myCheckHit(){
     return false
 }
 
-// Collect a crystal
+// Collect crystals
 function myCollectCrystal(myId){
 
     let myCrystal = document.getElementById(myId)
@@ -79,7 +85,74 @@ function myCollectCrystal(myId){
     }
 }
 
-// NEW: Check portal and win condition
+// NEW: Check obstacle collision
+function myCheckObstacle(){
+
+    if (myGameWon == true || myLives <= 0){
+        return false
+    }
+
+    if (myHitOther('myImg01', 'myObstacle')){
+
+        myLives -= 1
+
+        document.getElementById('myLivesText').innerHTML =
+            'Lives: ' + myLives
+
+        // Return the player to the starting position
+        document.getElementById('myImg01').style.left = '30px'
+        document.getElementById('myImg01').style.top = '220px'
+
+        document.getElementById('myMessage').innerHTML =
+            'You hit an obstacle!'
+
+        if (myLives <= 0){
+
+            clearInterval(myTimer)
+
+            document.getElementById('myMessage').innerHTML =
+                'Game Over! Press Restart to try again.'
+        }
+
+        return true
+    }
+
+    return false
+}
+
+// NEW: Automatic obstacle movement
+function myStartObstacle(){
+
+    clearInterval(myTimer)
+
+    myTimer = setInterval(function(){
+
+        let myObstacle = document.getElementById('myObstacle')
+
+        let myY = parseInt(myObstacle.style.top)
+
+        myY += myObstacleSpeed
+
+        // Bounce at the bottom
+        if (myY >= 420){
+            myY = 420
+            myObstacleSpeed *= -1
+        }
+
+        // Bounce at the top
+        if (myY <= 40){
+            myY = 40
+            myObstacleSpeed *= -1
+        }
+
+        myObstacle.style.top = myY + 'px'
+
+        myCheckObstacle()
+
+    }, 100)
+}
+
+// Check portal and win condition
 function myCheckPortal(){
 
     let myPortal = document.getElementById('myPortal')
@@ -104,6 +177,9 @@ function myCheckPortal(){
 
             myGameWon = true
 
+            // NEW: Stop obstacle after winning
+            clearInterval(myTimer)
+
             document.getElementById('myMessage').innerHTML =
                 'You Win! Level 1 completed.'
 
@@ -119,8 +195,8 @@ function myCheckPortal(){
 // Player movement
 function myMove(myKey){
 
-    // NEW: Stop movement after winning
-    if (myGameWon == true){
+    // Stop movement after winning or losing
+    if (myGameWon == true || myLives <= 0){
         return
     }
 
@@ -174,12 +250,17 @@ function myMove(myKey){
         myPlayer.style.top = myOldY + 'px'
     }
 
+    // NEW: Check obstacle collision
+    if (myCheckObstacle()){
+        return
+    }
+
     // Check crystals
     myCollectCrystal('myCrystal01')
     myCollectCrystal('myCrystal02')
     myCollectCrystal('myCrystal03')
 
-    // NEW: Check the portal
+    // Check portal
     myCheckPortal()
 }
 
@@ -260,7 +341,18 @@ function myMove(myKey){
                 font-size:30px;
                 line-height:30px;">◆</div>
 
-    <!-- NEW: Portal -->
+    <!-- NEW: Moving obstacle -->
+    <div id="myObstacle"
+         style="position:absolute;
+                width:40px;
+                height:40px;
+                left:470px;
+                top:100px;
+                background-color:red;
+                border-radius:50%;">
+    </div>
+
+    <!-- Portal -->
     <div id="myPortal"
          style="position:absolute;
                 width:60px;
